@@ -11,9 +11,9 @@
       background: linear-gradient(135deg, #0f172a 0%, #312e81 38%, #0f766e 78%, #1e1b4b 100%);
       background-attachment: fixed;
     }
-    .container { max-width: 540px; margin: 0 auto; padding-bottom: 24px; }
+    .container { max-width: 560px; margin: 0 auto; padding-bottom: 28px; }
     .card {
-      background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(12px);
+      background: rgba(15, 23, 42, 0.84); backdrop-filter: blur(12px);
       border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 16px;
       padding: 16px; margin-bottom: 14px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.38);
     }
@@ -32,17 +32,25 @@
     }
     .neon-btn.purple { border-color: #a855f7; box-shadow: 0 0 8px rgba(168, 85, 247, 0.45); }
     .neon-btn.green { border-color: #22c55e; box-shadow: 0 0 8px rgba(34, 197, 94, 0.45); }
+    .neon-btn.amber { border-color: #f59e0b; box-shadow: 0 0 8px rgba(245, 158, 11, 0.45); }
     .neon-btn.active, .neon-btn:hover { background: #38bdf8; color: #0f172a; box-shadow: 0 0 16px #38bdf8; }
     .neon-btn.purple.active, .neon-btn.purple:hover { background: #a855f7; color: #fff; box-shadow: 0 0 16px #a855f7; }
     .neon-btn.green.active, .neon-btn.green:hover { background: #22c55e; color: #052e16; box-shadow: 0 0 16px #22c55e; }
+    .neon-btn.amber.active, .neon-btn.amber:hover { background: #f59e0b; color: #1c1917; box-shadow: 0 0 16px #f59e0b; }
     .profile-row { display: flex; gap: 12px; align-items: center; }
     .photo { width: 94px; height: 114px; border-radius: 10px; object-fit: cover; border: 2px solid #38bdf8; background: #1e293b; flex-shrink: 0; }
+    .parents-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .parent-box { text-align: center; background: rgba(30, 41, 59, 0.65); padding: 10px; border-radius: 12px; border: 1px solid rgba(148,163,184,0.3); }
+    .parent-photo { width: 100%; max-width: 140px; height: 140px; object-fit: cover; border-radius: 10px; border: 2px solid #a855f7; }
     .due-box { background: rgba(220, 38, 38, 0.22); border: 1.5px solid #ef4444; border-radius: 14px; padding: 13px; }
     .hidden { display: none !important; }
     .grp-link { display: block; text-decoration: none; color: #fff; padding: 11px 12px; margin: 7px 0; border-radius: 10px; background: rgba(56, 189, 248, 0.16); border: 1px solid #38bdf8; font-weight: 600; font-size: 14px; }
     .grp-link.wa { background: rgba(34, 197, 94, 0.18); border-color: #22c55e; }
     .grp-link.album { background: rgba(168, 85, 247, 0.20); border-color: #a855f7; }
+    .grp-link.yt { background: rgba(239, 68, 68, 0.20); border-color: #ef4444; }
     .ticker { background: rgba(168, 85, 247, 0.22); border: 1px solid rgba(168, 85, 247, 0.5); padding: 9px; border-radius: 10px; font-size: 13px; margin-bottom: 10px; }
+    .scroll-box { max-height: 220px; overflow-y: auto; border: 1px solid rgba(148,163,184,0.3); border-radius: 10px; padding: 10px; background: rgba(15,23,42,0.55); font-size: 13px; }
+    .thank-box { background: rgba(34, 197, 94, 0.15); border: 1px solid #22c55e; border-radius: 12px; padding: 12px; font-size: 13px; line-height: 1.55; margin-bottom: 12px; }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
     th, td { border: 1px solid rgba(148, 163, 184, 0.32); padding: 7px; text-align: left; }
     th { background: rgba(56, 189, 248, 0.22); }
@@ -81,6 +89,16 @@
     <div class="neon-bar">
       <button class="neon-btn purple" onclick="promptChangeStudent()">Change Student</button>
       <button class="neon-btn green" onclick="promptAddStudent()">Add Student</button>
+      <button class="neon-btn amber" onclick="toggleChangePass()">Change Password</button>
+    </div>
+
+    <div id="changePassCard" class="card hidden">
+      <h4>Change Password</h4>
+      <input id="cpUserId" placeholder="User ID" inputmode="numeric">
+      <input id="cpOldPass" type="password" placeholder="Old Password">
+      <input id="cpNewPass" type="password" placeholder="New Password">
+      <button class="neon-btn amber active" style="width:100%;" onclick="submitChangePassword()">Update Password</button>
+      <p id="cpMsg" class="muted" style="margin-top:8px;"></p>
     </div>
 
     <div class="card">
@@ -93,12 +111,14 @@
     <div id="dueCard" class="card due-box hidden"></div>
 
     <div class="neon-bar">
-      <a class="neon-btn green" href="https://softech2raj-lab.github.io/star-tutorial-quiz/" target="_blank" rel="noopener">Learn</a>
+      <a id="learnBtn" class="neon-btn green" href="#" target="_blank" rel="noopener">Learn</a>
       <button class="neon-btn" onclick="showTab('tabResult'); loadResults();">Result</button>
       <button class="neon-btn purple" onclick="showTab('tabGroups'); loadGroups();">Groups</button>
-      <button class="neon-btn green" onclick="showTab('tabSupport'); loadDonations();">Parents Support</button>
+      <button class="neon-btn green" onclick="showTab('tabSupport'); loadSupport();">Parents Support</button>
       <button class="neon-btn" onclick="showTab('tabLocation'); loadLocation();">School Location</button>
       <button class="neon-btn purple" onclick="showTab('tabMySchool'); loadMySchool();">My School</button>
+      <button class="neon-btn amber" onclick="showTab('tabComplaint');">Complaint</button>
+      <button class="neon-btn" onclick="showTab('tabHowToUse');">How to use</button>
     </div>
 
     <div id="tabResult" class="card hidden">
@@ -108,44 +128,82 @@
     </div>
 
     <div id="tabGroups" class="card hidden">
-      <h3>Telegram &amp; WhatsApp Groups</h3>
+      <h3>Telegram, WhatsApp &amp; YouTube</h3>
       <div id="groupsContent"></div>
     </div>
 
     <div id="tabSupport" class="card hidden">
       <h3>Parents Support</h3>
-      <div id="donorScroll" class="ticker">Loading donors...</div>
-      <input id="donAmt" type="number" placeholder="Donation Amount (₹)">
-      <input id="donNote" placeholder="Note / Purpose">
+      <div class="parents-row">
+        <div class="parent-box">
+          <div class="muted" style="margin-bottom:6px;">Mother</div>
+          <div id="motherPhotoSlot"></div>
+        </div>
+        <div class="parent-box">
+          <div class="muted" style="margin-bottom:6px;">Father</div>
+          <div id="fatherPhotoSlot"></div>
+        </div>
+      </div>
+      <div id="thankYouBox" class="thank-box"></div>
+      <div id="donorScroll" class="ticker">Loading support list...</div>
+      <div id="supportList" class="scroll-box" style="margin-bottom:12px;"></div>
+
+      <h4>Donate Item / Amount</h4>
+      <input id="donItem" placeholder="Donated Item (e.g. Books, Desk) - optional if cash">
+      <input id="donAmt" type="number" placeholder="Amount (₹)">
       <button class="neon-btn green active" style="width:100%;" onclick="submitDonation()">Donate</button>
+
       <hr style="border-color:rgba(255,255,255,0.16); margin:16px 0;">
-      <h4>Refer a Student</h4>
+      <h4>Refer a Student (Campaigning)</h4>
       <input id="refName" placeholder="Student Name">
       <input id="refClass" placeholder="Class">
       <input id="refMob" placeholder="Mobile No.">
+      <input id="refAddr" placeholder="Address">
       <button class="neon-btn purple active" style="width:100%;" onclick="submitReferral()">Submit Referral</button>
     </div>
 
     <div id="tabLocation" class="card hidden">
-      <h3>School Location</h3>
-      <div id="locationContent"></div>
+      <h3>School Location &amp; Rating</h3>
+      <a class="grp-link" href="https://maps.app.goo.gl/ZbLN63184JRmjv2NA?g_st=ac" target="_blank" rel="noopener">📍 Open School Location on Google Maps</a>
+      <a class="grp-link album" href="https://maps.app.goo.gl/ZbLN63184JRmjv2NA?g_st=ac" target="_blank" rel="noopener">⭐ Rate Our School on Google</a>
     </div>
 
     <div id="tabMySchool" class="card hidden">
       <h3>My School Competition</h3>
-      <select id="msType" onchange="loadMySchool()">
-        <option value="parent">For Parents</option>
-        <option value="student">For Students</option>
-      </select>
-      <textarea id="msText" rows="3" placeholder="Write your statement about the school..."></textarea>
-      <button class="neon-btn purple active" style="width:100%;" onclick="submitMySchool()">Submit</button>
-      <div id="msList" style="margin-top:12px; font-size:13px;"></div>
+      <h4>For Parents</h4>
+      <div id="parentStatements" class="scroll-box" style="margin-bottom:8px;">Loading...</div>
+      <textarea id="msParentText" rows="2" placeholder="Write parents opinion..."></textarea>
+      <button class="neon-btn purple active" style="width:100%; margin-bottom:14px;" onclick="submitMySchool('parent')">Submit Parents Opinion</button>
+
+      <h4>For Students</h4>
+      <div id="studentStatements" class="scroll-box" style="margin-bottom:8px;">Loading...</div>
+      <textarea id="msStudentText" rows="2" placeholder="Write student statement..."></textarea>
+      <button class="neon-btn green active" style="width:100%;" onclick="submitMySchool('student')">Submit Student Statement</button>
+    </div>
+
+    <div id="tabComplaint" class="card hidden">
+      <h3>Complaint Box</h3>
+      <p class="muted">Your complaint will be registered in our office record.</p>
+      <textarea id="complaintText" rows="4" placeholder="Write your complaint..."></textarea>
+      <button class="neon-btn amber active" style="width:100%;" onclick="submitComplaint()">Register Complaint</button>
+    </div>
+
+    <div id="tabHowToUse" class="card hidden">
+      <h3>How to Use Parents Portal</h3>
+      <p class="muted">Watch the video playlist on YouTube to learn how to use all portal features.</p>
+      <a class="grp-link yt" href="https://www.youtube.com/playlist?list=PL6xBfYHzqROP4nRGBnVTzOrbY3phEytOb" target="_blank" rel="noopener">▶ Open How to Use Playlist on YouTube</a>
     </div>
   </div>
 </div>
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbyR6SUCnPRZtsRbVOTHT60nbSrcvXuEjNzay4ij0ZsEznb9QjGnGRTeGzKWvWYdmOuK/exec";
+const LEARN_BASE_URL = "https://softech2raj-lab.github.io/star-tutorial-quiz/parents_index.html";
+const YOUTUBE_CHANNEL_URL = "https://youtube.com/@mysmartodisha?si=_I3N-eEWgWp4l41J";
+const SSVM_WA_URL = "https://chat.whatsapp.com/GbbiAsXDVPvJ9HNmrtOn4Z";
+const SSVM_SCHOOL_TG_URL = "https://t.me/joinchat/iTueM5Wz_8w2ODFl";
+const SSVM_ALBUM_URL = "https://t.me/ssvmalbum";
+const XAVIER_ALBUM_URL = "https://t.me/+xtCFE2uki85mMDBl";
 
 const SSVM_GROUPS = {
   "aruna": "https://t.me/+U51ChWEtFec3YWY9",
@@ -173,44 +231,26 @@ const XAVIER_GROUPS = {
   "lkg": "https://t.me/+oOKkZobwqz80NjY1",
   "ukg": "https://t.me/+pWn8hnd3Sq02NjA1"
 };
-const SSVM_WA_URL = "https://chat.whatsapp.com/GbbiAsXDVPvJ9HNmrtOn4Z";
-const SSVM_SCHOOL_TG_URL = "https://t.me/joinchat/iTueM5Wz_8w2ODFl";
-const SSVM_ALBUM_URL = "https://t.me/ssvmalbum";
-const XAVIER_ALBUM_URL = "https://t.me/+xtCFE2uki85mMDBl";
-const SSVM_MAP_URL = "https://maps.app.goo.gl/ZbLN63184JRmjv2NA?g_st=ac";
 
-let activeStudent = null, activeSchool = 'SSVM', role = 'parent', cachedExams = [];
+let activeStudent = null, activeSchool = 'SSVM', role = 'parent', cachedExams = [], mediaCache = {};
 
 function apiCall(params, cb) {
   const cbName = 'pp_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
   const script = document.createElement('script');
   let done = false;
-  const timer = setTimeout(function() {
-    if (done) return;
-    done = true;
-    delete window[cbName];
-    script.remove();
-    cb({ ok: false, msg: 'Request timed out. Please try again.' });
-  }, 15000);
-
-  window[cbName] = function(data) {
-    if (done) return;
-    done = true;
-    clearTimeout(timer);
-    delete window[cbName];
-    script.remove();
+  const timer = setTimeout(() => {
+    if (done) return; done = true; delete window[cbName]; script.remove();
+    cb({ ok: false, msg: 'Request timed out.' });
+  }, 20000);
+  window[cbName] = data => {
+    if (done) return; done = true; clearTimeout(timer); delete window[cbName]; script.remove();
     cb(data);
   };
-  script.onerror = function() {
-    if (done) return;
-    done = true;
-    clearTimeout(timer);
-    delete window[cbName];
-    script.remove();
+  script.onerror = () => {
+    if (done) return; done = true; clearTimeout(timer); delete window[cbName]; script.remove();
     cb({ ok: false, msg: 'Network error connecting to portal API.' });
   };
-  const qs = new URLSearchParams(Object.assign({}, params, { callback: cbName })).toString();
-  script.src = API_URL + '?' + qs;
+  script.src = API_URL + '?' + new URLSearchParams(Object.assign({}, params, { callback: cbName })).toString();
   document.body.appendChild(script);
 }
 
@@ -222,9 +262,7 @@ window.onload = function() {
       const list = JSON.parse(saved);
       const found = list.find(s => s.userId === activeId) || list[0];
       if (found) {
-        activeStudent = found;
-        activeSchool = found.school || 'SSVM';
-        role = localStorage.getItem('pp_role') || 'parent';
+        activeStudent = found; activeSchool = found.school || 'SSVM'; role = localStorage.getItem('pp_role') || 'parent';
         openPortal();
       }
     } catch (e) {}
@@ -234,26 +272,14 @@ window.onload = function() {
 function doLogin() {
   const id = document.getElementById('loginId').value.trim();
   const pw = document.getElementById('loginPass').value.trim();
-  if (!id || !pw) {
-    document.getElementById('loginMsg').textContent = 'Enter User ID and Password.';
-    return;
-  }
+  if (!id || !pw) { document.getElementById('loginMsg').textContent = 'Enter User ID and Password.'; return; }
   document.getElementById('loginMsg').textContent = 'Checking...';
   apiCall({ action: 'login', userId: id, password: pw }, res => {
-    if (!res || !res.ok) {
-      document.getElementById('loginMsg').textContent = (res && res.msg) || 'Login failed.';
-      return;
-    }
+    if (!res || !res.ok) { document.getElementById('loginMsg').textContent = (res && res.msg) || 'Login failed.'; return; }
     document.getElementById('loginMsg').textContent = '';
-    activeStudent = res.student;
-    activeSchool = res.school;
-    activeStudent.school = activeSchool;
-    role = res.role;
-    if (role === 'master') {
-      localStorage.setItem('pp_role', 'master');
-      saveSibling(activeStudent);
-      openPortal();
-    } else {
+    activeStudent = res.student; activeSchool = res.school; activeStudent.school = activeSchool; role = res.role;
+    if (role === 'master') { localStorage.setItem('pp_role', 'master'); saveSibling(activeStudent); openPortal(); }
+    else {
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('confirmView').classList.remove('hidden');
       document.getElementById('confirmContent').innerHTML =
@@ -263,16 +289,13 @@ function doLogin() {
 }
 
 function confirmStudent() {
-  localStorage.setItem('pp_role', 'parent');
-  saveSibling(activeStudent);
-  document.getElementById('confirmView').classList.add('hidden');
-  openPortal();
+  localStorage.setItem('pp_role', 'parent'); saveSibling(activeStudent);
+  document.getElementById('confirmView').classList.add('hidden'); openPortal();
 }
 
 function saveSibling(stu) {
   let list = JSON.parse(localStorage.getItem('pp_students') || '[]');
-  list = list.filter(s => s.userId !== stu.userId);
-  list.push(stu);
+  list = list.filter(s => s.userId !== stu.userId); list.push(stu);
   localStorage.setItem('pp_students', JSON.stringify(list));
   localStorage.setItem('pp_active', stu.userId);
 }
@@ -282,19 +305,35 @@ function openPortal() {
   document.getElementById('portalView').classList.remove('hidden');
   document.getElementById('masterBox').classList.toggle('hidden', role !== 'master');
   renderSiblings();
+
+  const learnQs = new URLSearchParams({
+    name: activeStudent.name || '',
+    class: activeStudent.className || '',
+    section: activeStudent.section || '',
+    school: activeSchool,
+    adm: activeStudent.admNo || ''
+  }).toString();
+  document.getElementById('learnBtn').href = LEARN_BASE_URL + '?' + learnQs;
+
   document.getElementById('stuInfo').innerHTML =
     `<b style="font-size:15px;">${activeStudent.name}</b><br>Father: ${activeStudent.fatherName}<br>Mother: ${activeStudent.motherName}<br>DOB: ${activeStudent.dob}<br>Class: ${activeStudent.className} (${activeStudent.section || '-'})<br><span class="badge">Daily Exam Total: ${activeStudent.dailyExamTotal || 0}</span>`;
+
+  const schoolDue = Number(activeStudent.schoolDue || 0);
+  const carDue = Number(activeStudent.carDue || 0);
+  const tuitionDue = Number(activeStudent.tuitionDue || 0);
   const dueBox = document.getElementById('dueCard');
-  if (Number(activeStudent.totalDue) > 0) {
+  if (schoolDue > 0 || carDue > 0 || tuitionDue > 0) {
     dueBox.classList.remove('hidden');
-    let html = `<b style="font-size:15px;">Total Due: ₹${activeStudent.totalDue}</b><br>`;
-    if (Number(activeStudent.carDue) > 0) html += `Car Due: ₹${activeStudent.carDue}<br>`;
-    if (Number(activeStudent.tuitionDue) > 0) html += `Tuition Due: ₹${activeStudent.tuitionDue}<br>`;
+    let html = '';
+    if (schoolDue > 0) html += `<div style="font-size:15px;"><b>ସ୍କୁଲ ଡ୍ୟୁ (School Due): ₹${schoolDue}</b></div>`;
+    if (carDue > 0) html += `<div><b>କାର୍ ଡ୍ୟୁ (Car Due): ₹${carDue}</b></div>`;
+    if (tuitionDue > 0) html += `<div><b>ଟ୍ୟୁସନ ଡ୍ୟୁ (Tuition Due): ₹${tuitionDue}</b></div>`;
     html += `<p style="font-size:12px; margin:7px 0 0;">Please clear all your pending dues and cooperate in the smooth management of the school.</p>`;
     dueBox.innerHTML = html;
   } else {
     dueBox.classList.add('hidden');
   }
+
   loadMediaCached();
 }
 
@@ -302,30 +341,77 @@ function loadMediaCached() {
   const bannerEl = document.getElementById('headerBanner');
   const photoEl = document.getElementById('stuPhoto');
   const cachedBanner = localStorage.getItem('pp_banner_' + activeSchool);
-  const cachedPhoto = localStorage.getItem('pp_photo');
-  const cachedPhotoId = localStorage.getItem('pp_photo_id');
   if (cachedBanner) bannerEl.src = cachedBanner;
-  if (cachedPhoto && cachedPhotoId === activeStudent.userId) {
-    photoEl.src = cachedPhoto;
-  } else {
-    photoEl.removeAttribute('src');
-  }
-  if (!cachedBanner || cachedPhotoId !== activeStudent.userId) {
-    apiCall({ action: 'media', admNo: activeStudent.admNo, school: activeSchool }, res => {
-      if (!res || !res.ok) return;
-      if (res.banner) {
-        bannerEl.src = res.banner;
-        try { localStorage.setItem('pp_banner_' + activeSchool, res.banner); } catch (e) {}
-      }
-      if (res.studentPhoto) {
-        photoEl.src = res.studentPhoto;
-        try {
-          localStorage.setItem('pp_photo', res.studentPhoto);
-          localStorage.setItem('pp_photo_id', activeStudent.userId);
-        } catch (e) {}
-      }
-    });
-  }
+
+  apiCall({ action: 'media', admNo: activeStudent.admNo, school: activeSchool }, res => {
+    if (!res || !res.ok) return;
+    if (res.banner) { bannerEl.src = res.banner; try { localStorage.setItem('pp_banner_' + activeSchool, res.banner); } catch(e){} }
+    if (res.studentPhoto) photoEl.src = res.studentPhoto;
+    mediaCache[activeStudent.admNo] = { fatherPhoto: res.fatherPhoto || '', motherPhoto: res.motherPhoto || '' };
+    if (!document.getElementById('tabSupport').classList.contains('hidden')) renderParentPhotos();
+  });
+}
+
+function renderParentPhotos() {
+  const m = mediaCache[activeStudent.admNo] || {};
+  const mSlot = document.getElementById('motherPhotoSlot');
+  const fSlot = document.getElementById('fatherPhotoSlot');
+
+  mSlot.innerHTML = m.motherPhoto
+    ? `<img class="parent-photo" src="${m.motherPhoto}" alt="Mother">`
+    : `<input type="file" accept="image/*" capture="environment" onchange="uploadParentPhoto('M', this)"><div class="muted">Upload Mother Photo</div>`;
+
+  fSlot.innerHTML = m.fatherPhoto
+    ? `<img class="parent-photo" src="${m.fatherPhoto}" alt="Father">`
+    : `<input type="file" accept="image/*" capture="environment" onchange="uploadParentPhoto('F', this)"><div class="muted">Upload Father Photo</div>`;
+}
+
+function uploadParentPhoto(side, inputEl) {
+  const file = inputEl.files && inputEl.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const maxW = 500;
+      const scale = Math.min(1, maxW / img.width);
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const compressed = canvas.toDataURL('image/jpeg', 0.72);
+      apiCall({ action: 'uploadParentPhoto', admNo: activeStudent.admNo, side, base64Data: compressed }, res => {
+        if (!res || !res.ok) return alert((res && res.msg) || 'Upload failed.');
+        mediaCache[activeStudent.admNo] = mediaCache[activeStudent.admNo] || {};
+        if (side === 'M') mediaCache[activeStudent.admNo].motherPhoto = res.photo;
+        else mediaCache[activeStudent.admNo].fatherPhoto = res.photo;
+        renderParentPhotos();
+      });
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function toggleChangePass() {
+  const card = document.getElementById('changePassCard');
+  card.classList.toggle('hidden');
+  document.getElementById('cpUserId').value = activeStudent.userId || activeStudent.admNo || '';
+}
+
+function submitChangePassword() {
+  const uid = document.getElementById('cpUserId').value.trim();
+  const oldP = document.getElementById('cpOldPass').value.trim();
+  const newP = document.getElementById('cpNewPass').value.trim();
+  document.getElementById('cpMsg').textContent = 'Updating...';
+  apiCall({ action: 'changePassword', userId: uid, oldPassword: oldP, newPassword: newP }, res => {
+    document.getElementById('cpMsg').textContent = (res && res.msg) || 'Failed.';
+    if (res && res.ok) {
+      document.getElementById('cpOldPass').value = '';
+      document.getElementById('cpNewPass').value = '';
+    }
+  });
 }
 
 function renderSiblings() {
@@ -338,12 +424,7 @@ function renderSiblings() {
 function switchSibling(uid) {
   const list = JSON.parse(localStorage.getItem('pp_students') || '[]');
   const found = list.find(s => s.userId === uid);
-  if (found) {
-    activeStudent = found;
-    activeSchool = found.school || 'SSVM';
-    localStorage.setItem('pp_active', uid);
-    openPortal();
-  }
+  if (found) { activeStudent = found; activeSchool = found.school || 'SSVM'; localStorage.setItem('pp_active', uid); openPortal(); }
 }
 
 function masterSwitch() {
@@ -351,46 +432,32 @@ function masterSwitch() {
   if (!adm) return;
   apiCall({ action: 'findStudent', admNo: adm }, res => {
     if (!res || !res.ok) return alert((res && res.msg) || 'Not found');
-    activeStudent = res.student;
-    activeSchool = res.school;
-    activeStudent.school = activeSchool;
-    saveSibling(activeStudent);
-    openPortal();
+    activeStudent = res.student; activeSchool = res.school; activeStudent.school = activeSchool; saveSibling(activeStudent); openPortal();
   });
 }
 
 function promptChangeStudent() {
-  const p = prompt('Enter Office Password:');
-  if (!p) return;
+  const p = prompt('Enter Office Password:'); if (!p) return;
   apiCall({ action: 'verifyRole', role: 'office', pass: p }, r => {
     if (!r || !r.ok) return alert('Wrong Office Password');
-    localStorage.removeItem('pp_students');
-    localStorage.removeItem('pp_active');
-    localStorage.removeItem('pp_role');
-    location.reload();
+    localStorage.removeItem('pp_students'); localStorage.removeItem('pp_active'); localStorage.removeItem('pp_role'); location.reload();
   });
 }
 
 function promptAddStudent() {
-  const p = prompt('Enter Master Password:');
-  if (!p) return;
+  const p = prompt('Enter Master Password:'); if (!p) return;
   apiCall({ action: 'verifyRole', role: 'master', pass: p }, r => {
     if (!r || !r.ok) return alert('Wrong Master Password');
-    const uid = prompt('Enter new Student User ID:');
-    if (!uid) return;
+    const uid = prompt('Enter new Student User ID:'); if (!uid) return;
     apiCall({ action: 'findStudent', admNo: uid }, res => {
       if (!res || !res.ok) return alert((res && res.msg) || 'Not found');
-      res.student.school = res.school;
-      saveSibling(res.student);
-      activeStudent = res.student;
-      activeSchool = res.school;
-      openPortal();
+      res.student.school = res.school; saveSibling(res.student); activeStudent = res.student; activeSchool = res.school; openPortal();
     });
   });
 }
 
 function showTab(id) {
-  ['tabResult','tabGroups','tabSupport','tabLocation','tabMySchool'].forEach(t => document.getElementById(t).classList.add('hidden'));
+  ['tabResult','tabGroups','tabSupport','tabLocation','tabMySchool','tabComplaint','tabHowToUse'].forEach(t => document.getElementById(t).classList.add('hidden'));
   document.getElementById(id).classList.remove('hidden');
 }
 
@@ -399,11 +466,7 @@ function loadResults() {
   apiCall({ action: 'results', admNo: activeStudent.admNo }, res => {
     cachedExams = (res && res.exams) || [];
     const sel = document.getElementById('examSelect');
-    if (!cachedExams.length) {
-      sel.innerHTML = '';
-      document.getElementById('resultTable').innerHTML = 'No results found.';
-      return;
-    }
+    if (!cachedExams.length) { sel.innerHTML = ''; document.getElementById('resultTable').innerHTML = 'No results found.'; return; }
     sel.innerHTML = cachedExams.map((e, i) => `<option value="${i}">${e.examName}</option>`).join('');
     sel.selectedIndex = cachedExams.length - 1;
     renderSelectedExam();
@@ -411,8 +474,7 @@ function loadResults() {
 }
 
 function renderSelectedExam() {
-  const ex = cachedExams[document.getElementById('examSelect').value];
-  if (!ex) return;
+  const ex = cachedExams[document.getElementById('examSelect').value]; if (!ex) return;
   let html = `<table><tr><th>Subject</th><th>Mark</th></tr>`;
   ex.subjects.forEach(s => html += `<tr><td>${s.name}</td><td>${s.mark}</td></tr>`);
   html += `<tr><th>Total</th><th>${ex.total} / ${ex.fullMark} (${ex.percent}%)</th></tr></table>`;
@@ -425,44 +487,69 @@ function loadGroups() {
   const clsKey = clsRaw.replace('class', '').trim();
   const fullKey = secRaw ? `${clsKey}-${secRaw}` : clsKey;
   let html = '';
+
   if (activeSchool === 'XAVIER') {
     const matched = XAVIER_GROUPS[clsKey] || XAVIER_GROUPS[clsRaw];
-    if (matched) html += `<a class="grp-link" href="${matched}" target="_blank" rel="noopener">⭐ Your Class (${activeStudent.className}) Telegram</a>`;
-    html += `<a class="grp-link album" href="${XAVIER_ALBUM_URL}" target="_blank" rel="noopener">📸 Photos &amp; Videos Album (Telegram)</a>`;
-    Object.keys(XAVIER_GROUPS).forEach(k => html += `<a class="grp-link" href="${XAVIER_GROUPS[k]}" target="_blank" rel="noopener">${k.toUpperCase()} Telegram</a>`);
+    if (matched) html += `<a class="grp-link" href="${matched}" target="_blank" rel="noopener">⭐ Your Class Telegram Group</a>`;
+    html += `<a class="grp-link" href="${SSVM_SCHOOL_TG_URL}" target="_blank" rel="noopener">📢 SSVM Telegram Group</a>`;
+    html += `<a class="grp-link wa" href="${SSVM_WA_URL}" target="_blank" rel="noopener">💬 SSVM WhatsApp Group</a>`;
+    html += `<a class="grp-link album" href="${XAVIER_ALBUM_URL}" target="_blank" rel="noopener">📸 Photos &amp; Videos Telegram Group</a>`;
+    html += `<a class="grp-link yt" href="${YOUTUBE_CHANNEL_URL}" target="_blank" rel="noopener">▶ YouTube Channel (My Smart Odisha)</a>`;
+    html += `<details style="margin-top:8px;"><summary class="grp-link">📁 Other Groups</summary>`;
+    Object.keys(XAVIER_GROUPS).forEach(k => html += `<a class="grp-link" href="${XAVIER_GROUPS[k]}" target="_blank" rel="noopener">${k.toUpperCase()}</a>`);
+    html += `</details>`;
   } else {
     const matched = SSVM_GROUPS[fullKey] || SSVM_GROUPS[clsKey];
-    if (matched) html += `<a class="grp-link" href="${matched}" target="_blank" rel="noopener">⭐ Your Class (${activeStudent.className} ${activeStudent.section || ''}) Telegram</a>`;
+    if (matched) html += `<a class="grp-link" href="${matched}" target="_blank" rel="noopener">⭐ Your Class Telegram Group</a>`;
+    html += `<a class="grp-link" href="${SSVM_SCHOOL_TG_URL}" target="_blank" rel="noopener">📢 SSVM Telegram Group</a>`;
     html += `<a class="grp-link wa" href="${SSVM_WA_URL}" target="_blank" rel="noopener">💬 SSVM WhatsApp Group</a>`;
-    html += `<a class="grp-link" href="${SSVM_SCHOOL_TG_URL}" target="_blank" rel="noopener">📢 School Telegram Group</a>`;
-    html += `<a class="grp-link album" href="${SSVM_ALBUM_URL}" target="_blank" rel="noopener">📸 Photos &amp; Videos Album (Telegram)</a>`;
-    Object.keys(SSVM_GROUPS).forEach(k => html += `<a class="grp-link" href="${SSVM_GROUPS[k]}" target="_blank" rel="noopener">Class ${k.toUpperCase()} Telegram</a>`);
+    html += `<a class="grp-link album" href="${SSVM_ALBUM_URL}" target="_blank" rel="noopener">📸 Photos &amp; Videos Telegram Group</a>`;
+    html += `<a class="grp-link yt" href="${YOUTUBE_CHANNEL_URL}" target="_blank" rel="noopener">▶ YouTube Channel (My Smart Odisha)</a>`;
+    html += `<details style="margin-top:8px;"><summary class="grp-link">📁 Other Groups</summary>`;
+    ['aruna','udaya-a','udaya-b','1-a','1-b','2-a','2-b','3-a','3-b','4-a','4-b','5-a','5-b','6','7','8','9','10'].forEach(k => {
+      if (SSVM_GROUPS[k]) html += `<a class="grp-link" href="${SSVM_GROUPS[k]}" target="_blank" rel="noopener">${k.toUpperCase()}</a>`;
+    });
+    html += `</details>`;
   }
   document.getElementById('groupsContent').innerHTML = html;
 }
 
-function loadLocation() {
-  document.getElementById('locationContent').innerHTML = `<a class="grp-link" href="${SSVM_MAP_URL}" target="_blank" rel="noopener">📍 Open SSVM on Google Maps</a>`;
-}
+function loadLocation() { /* static links already rendered */ }
 
-function loadDonations() {
-  apiCall({ action: 'donations' }, res => {
+function loadSupport() {
+  renderParentPhotos();
+  apiCall({ action: 'supportData', admNo: activeStudent.admNo }, res => {
+    const s = (res && res.mySummary) || { donatedItems: [], receivedAmount: 0, referredCount: 0, admittedCount: 0 };
+    const itemsText = s.donatedItems.length ? s.donatedItems.join(', ') : (s.receivedAmount > 0 ? '₹' + s.receivedAmount : 'school support');
+    document.getElementById('thankYouBox').innerHTML =
+      `Thank you dear parents, Mr. <b>${activeStudent.fatherName}</b> and Mrs. <b>${activeStudent.motherName}</b>, for your donation of <b>${itemsText}</b> and for promoting our school.<br>` +
+      `<span class="muted">Referred: ${s.referredCount} | Admitted: ${s.admittedCount}</span>`;
+
     const list = (res && res.list) || [];
     document.getElementById('donorScroll').innerHTML = list.length
-      ? `<marquee>${list.map(d => `${d.name}: ₹${d.amount}`).join('  ★  ')}</marquee>`
-      : 'No donations yet.';
+      ? `<marquee>${list.map((d, i) => `${i + 1}. ${d.studentName} (${d.clsSec}) - ${d.item}`).join('  ★  ')}</marquee>`
+      : 'No records yet.';
+
+    document.getElementById('supportList').innerHTML = list.length
+      ? list.map((d, i) => `<div style="padding:6px 0; border-bottom:1px solid rgba(148,163,184,0.2);"><b>${i + 1}. ${d.studentName}</b> (${d.clsSec})<br><span class="muted">Father: ${d.father} | Mother: ${d.mother}</span><br>Donated: <b>${d.item}</b> | Referred: ${d.referred} | Admitted: ${d.admitted}</div>`).join('')
+      : 'No support entries yet.';
   });
 }
 
 function submitDonation() {
+  const item = document.getElementById('donItem').value.trim();
   const amt = document.getElementById('donAmt').value;
-  const note = document.getElementById('donNote').value;
-  if (!amt || Number(amt) <= 0) return alert('Enter valid amount.');
-  apiCall({ action: 'donate', admNo: activeStudent.admNo, name: activeStudent.name, amount: amt, note }, () => {
+  if (!item && (!amt || Number(amt) <= 0)) return alert('Enter item or valid amount.');
+  apiCall({
+    action: 'donate', admNo: activeStudent.admNo, name: activeStudent.name,
+    clsSec: `${activeStudent.className} ${activeStudent.section || ''}`.trim(),
+    father: activeStudent.fatherName, mother: activeStudent.motherName,
+    item, amount: amt
+  }, res => {
+    if (!res || !res.ok) return alert((res && res.msg) || 'Failed');
     alert('Thank you for your support!');
-    document.getElementById('donAmt').value = '';
-    document.getElementById('donNote').value = '';
-    loadDonations();
+    document.getElementById('donItem').value = ''; document.getElementById('donAmt').value = '';
+    loadSupport();
   });
 }
 
@@ -470,31 +557,52 @@ function submitReferral() {
   const n = document.getElementById('refName').value.trim();
   const c = document.getElementById('refClass').value.trim();
   const m = document.getElementById('refMob').value.trim();
+  const a = document.getElementById('refAddr').value.trim();
   if (!n || !m) return alert('Enter Student Name & Mobile No.');
-  apiCall({ action: 'refer', admNo: activeStudent.admNo, name: n, cls: c, mobile: m }, () => {
+  apiCall({
+    action: 'refer', parentAdm: activeStudent.admNo, studentName: activeStudent.name,
+    fatherName: activeStudent.fatherName, motherName: activeStudent.motherName,
+    school: activeSchool, name: n, cls: c, mobile: m, address: a
+  }, res => {
+    if (!res || !res.ok) return alert((res && res.msg) || 'Failed');
     alert('Referral submitted!');
-    document.getElementById('refName').value = '';
-    document.getElementById('refClass').value = '';
-    document.getElementById('refMob').value = '';
+    document.getElementById('refName').value = ''; document.getElementById('refClass').value = '';
+    document.getElementById('refMob').value = ''; document.getElementById('refAddr').value = '';
+    loadSupport();
   });
 }
 
 function loadMySchool() {
-  const t = document.getElementById('msType').value;
-  apiCall({ action: 'myschoolGet', type: t }, res => {
-    const list = (res && res.list) || [];
-    document.getElementById('msList').innerHTML = list.length
-      ? list.map(i => `<p style="border-bottom:1px solid rgba(255,255,255,0.12); padding-bottom:6px;"><b>${i.name}</b>: ${i.statement}</p>`).join('')
-      : 'No approved statements yet.';
+  apiCall({ action: 'myschoolGet' }, res => {
+    const pList = (res && res.parents) || [];
+    const sList = (res && res.students) || [];
+    document.getElementById('parentStatements').innerHTML = pList.length
+      ? pList.map((x, i) => `<div style="padding:5px 0; border-bottom:1px solid rgba(148,163,184,0.2);"><b>${i + 1}.</b> ${x.text} <span class="muted">(★ ${x.rating})</span></div>`).join('')
+      : '<span class="muted">No rated parent statements yet.</span>';
+    document.getElementById('studentStatements').innerHTML = sList.length
+      ? sList.map((x, i) => `<div style="padding:5px 0; border-bottom:1px solid rgba(148,163,184,0.2);"><b>${i + 1}.</b> ${x.text} <span class="muted">(★ ${x.rating})</span></div>`).join('')
+      : '<span class="muted">No rated student statements yet.</span>';
   });
 }
 
-function submitMySchool() {
-  const txt = document.getElementById('msText').value.trim();
-  if (!txt) return alert('Write a statement first.');
-  apiCall({ action: 'myschoolSubmit', type: document.getElementById('msType').value, admNo: activeStudent.admNo, name: activeStudent.name, statement: txt }, () => {
-    alert('Submitted for approval!');
-    document.getElementById('msText').value = '';
+function submitMySchool(type) {
+  const el = type === 'student' ? document.getElementById('msStudentText') : document.getElementById('msParentText');
+  const txt = el.value.trim();
+  if (!txt) return alert('Write your statement first.');
+  apiCall({ action: 'myschoolSubmit', type, admNo: activeStudent.admNo, name: activeStudent.name, statement: txt }, res => {
+    if (!res || !res.ok) return alert((res && res.msg) || 'Failed');
+    alert('Submitted! It will appear after rating.');
+    el.value = '';
+  });
+}
+
+function submitComplaint() {
+  const txt = document.getElementById('complaintText').value.trim();
+  if (!txt) return alert('Write your complaint first.');
+  apiCall({ action: 'complaintSubmit', admNo: activeStudent.admNo, name: activeStudent.name, complaint: txt }, res => {
+    if (!res || !res.ok) return alert((res && res.msg) || 'Failed');
+    alert('Complaint registered.');
+    document.getElementById('complaintText').value = '';
   });
 }
 </script>

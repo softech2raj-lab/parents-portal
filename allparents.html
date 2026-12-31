@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
-      margin: 0; padding: 12px; min-height: 100vh; color: #f8fafc;
+      margin: 0; padding: 10px; min-height: 100vh; color: #f8fafc;
       background: linear-gradient(135deg, #0f172a 0%, #312e81 38%, #0f766e 78%, #1e1b4b 100%);
       background-attachment: fixed;
     }
@@ -15,22 +15,24 @@
     .card {
       background: rgba(15, 23, 42, 0.84); backdrop-filter: blur(12px);
       border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 16px;
-      padding: 16px; margin-bottom: 14px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.38);
+      padding: 15px; margin-bottom: 12px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.38);
     }
     .banner { width: 100%; border-radius: 12px; display: block; margin-bottom: 10px; max-height: 160px; object-fit: cover; border: 1px solid rgba(56, 189, 248, 0.45); }
     h2, h3, h4 { margin-top: 0; }
     input, select, textarea {
-      width: 100%; padding: 11px 12px; margin: 6px 0 10px; border-radius: 10px;
-      border: 1px solid #38bdf8; background: rgba(15, 23, 42, 0.92); color: #f8fafc; font-size: 15px; outline: none;
+      width: 100%; padding: 10px 12px; margin: 5px 0 9px; border-radius: 10px;
+      border: 1px solid #38bdf8; background: rgba(15, 23, 42, 0.92); color: #f8fafc; font-size: 14px; outline: none;
     }
+    .top-bar { display: flex; flex-wrap: nowrap; gap: 6px; margin-bottom: 12px; align-items: center; }
     .neon-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
     .neon-btn {
-      flex: 1 1 auto; padding: 10px 12px; border-radius: 999px; font-weight: 600; font-size: 13px;
+      flex: 1 1 auto; padding: 9px 10px; border-radius: 999px; font-weight: 600; font-size: 12px;
       cursor: pointer; color: #e2e8f0; background: rgba(15, 23, 42, 0.72);
       border: 1.5px solid #38bdf8; box-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
-      text-align: center; text-decoration: none; transition: 0.2s;
+      text-align: center; text-decoration: none; transition: 0.2s; white-space: nowrap;
     }
-    .neon-btn.icon-btn { flex: 0 0 auto; width: 42px; height: 42px; padding: 0; border-radius: 50%; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; }
+    .top-bar .neon-btn { padding: 8px 6px; font-size: 11px; min-width: 0; }
+    .neon-btn.icon-btn { flex: 0 0 36px; width: 36px; height: 36px; padding: 0; border-radius: 50%; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; }
     .neon-btn.purple { border-color: #a855f7; box-shadow: 0 0 8px rgba(168, 85, 247, 0.45); }
     .neon-btn.green { border-color: #22c55e; box-shadow: 0 0 8px rgba(34, 197, 94, 0.45); }
     .neon-btn.amber { border-color: #f59e0b; box-shadow: 0 0 8px rgba(245, 158, 11, 0.45); }
@@ -43,7 +45,7 @@
     .parents-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
     .parent-box { text-align: center; background: rgba(30, 41, 59, 0.65); padding: 10px; border-radius: 12px; border: 1px solid rgba(148,163,184,0.3); }
     .parent-photo { width: 100%; max-width: 140px; height: 140px; object-fit: cover; border-radius: 10px; border: 2px solid #a855f7; }
-    .due-box { background: rgba(220, 38, 38, 0.25); border: 1.5px solid #ef4444; border-radius: 14px; padding: 13px; box-shadow: 0 0 14px rgba(239, 68, 68, 0.35); }
+    .due-box { background: rgba(220, 38, 38, 0.25); border: 1.5px solid #ef4444; border-radius: 14px; padding: 13px; box-shadow: 0 0 14px rgba(239, 68, 68, 0.35); margin-bottom: 12px; }
     .hidden { display: none !important; }
     .grp-link { display: block; text-decoration: none; color: #fff; padding: 11px 12px; margin: 7px 0; border-radius: 10px; background: rgba(56, 189, 248, 0.16); border: 1px solid #38bdf8; font-weight: 600; font-size: 14px; }
     .grp-link.wa { background: rgba(34, 197, 94, 0.18); border-color: #22c55e; }
@@ -52,6 +54,7 @@
     .ticker { background: rgba(168, 85, 247, 0.22); border: 1px solid rgba(168, 85, 247, 0.5); padding: 9px; border-radius: 10px; font-size: 13px; margin-bottom: 10px; }
     .scroll-box { max-height: 220px; overflow-y: auto; border: 1px solid rgba(148,163,184,0.3); border-radius: 10px; padding: 10px; background: rgba(15,23,42,0.55); font-size: 13px; }
     .thank-box { background: rgba(34, 197, 94, 0.15); border: 1px solid #22c55e; border-radius: 12px; padding: 12px; font-size: 13px; line-height: 1.55; margin-bottom: 12px; }
+    .pw-item { border-bottom: 1px solid rgba(148,163,184,0.25); padding: 8px 0; font-size: 13px; }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
     th, td { border: 1px solid rgba(148, 163, 184, 0.32); padding: 7px; text-align: left; }
     th { background: rgba(56, 189, 248, 0.22); }
@@ -87,22 +90,41 @@
 
     <div id="siblingBar" class="neon-bar"></div>
 
-    <div class="neon-bar">
+    <div class="top-bar">
       <button class="neon-btn purple" onclick="promptChangeStudent()">Change Student</button>
       <button class="neon-btn green" onclick="promptAddStudent()">Add Student</button>
-      <button class="neon-btn amber" onclick="toggleChangePass()">Change Password</button>
+      <button class="neon-btn amber" onclick="toggleChangePass()">Change Pass</button>
       <button class="neon-btn icon-btn" title="Settings" onclick="openDueSettings()">⚙</button>
     </div>
 
     <div id="dueSettingsCard" class="card hidden">
       <h4>Portal Settings (Master Access)</h4>
-      <label class="muted">Show Due Arrear (Saved in I1)</label>
+      <label class="muted">Show Due Arrear (I1)</label>
       <select id="dueSettingSelect">
         <option value="YES">YES</option>
         <option value="NO">NO</option>
       </select>
-      <button class="neon-btn purple active" style="width:100%;" onclick="saveDueSetting()">Save Due Setting</button>
-      <p id="dueSettingMsg" class="muted" style="margin-top:8px;"></p>
+      <button class="neon-btn purple active" style="width:100%; margin-bottom:10px;" onclick="saveDueSetting()">Save Due Setting</button>
+
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <button class="neon-btn green" style="width:100%;" onclick="runCreatePasswords()">Create Password</button>
+        <button class="neon-btn amber" style="width:100%;" onclick="togglePasswordSearch()">Show Password</button>
+      </div>
+      <p id="dueSettingMsg" class="muted" style="margin:0 0 8px;"></p>
+
+      <div id="pwSearchBox" class="hidden">
+        <select id="pwSearchMode">
+          <option value="all">Search All (Adm / Name / Class)</option>
+          <option value="adm">Admission No</option>
+          <option value="name">Student Name</option>
+          <option value="class">Class (1–10, Aruna, Udaya)</option>
+        </select>
+        <div style="display:flex; gap:8px;">
+          <input id="pwSearchInput" placeholder="Enter Adm No, Name, or Class" style="margin:0;">
+          <button class="neon-btn active" style="flex:0 0 auto; padding:8px 14px;" onclick="searchPasswords()">Find</button>
+        </div>
+        <div id="pwSearchResults" class="scroll-box" style="margin-top:8px;"></div>
+      </div>
     </div>
 
     <div id="changePassCard" class="card hidden">
@@ -211,6 +233,7 @@
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbyR6SUCnPRZtsRbVOTHT60nbSrcvXuEjNzay4ij0ZsEznb9QjGnGRTeGzKWvWYdmOuK/exec";
+const PORTAL_WEB_URL = "https://softech2raj-lab.github.io/parents-portal/";
 const LEARN_BASE_URL = "https://softech2raj-lab.github.io/star-tutorial-quiz/parents_index.html";
 const YOUTUBE_CHANNEL_URL = "https://youtube.com/@mysmartodisha?si=_I3N-eEWgWp4l41J";
 const SSVM_WA_URL = "https://chat.whatsapp.com/GbbiAsXDVPvJ9HNmrtOn4Z";
@@ -251,6 +274,19 @@ function safeStorageSet(key, val) {
   try { localStorage.setItem(key, val); } catch (e) {}
 }
 
+function cleanupPhotoCache() {
+  try {
+    const list = JSON.parse(localStorage.getItem('pp_students') || '[]');
+    const keepKeys = new Set(list.map(s => 'pp_photo_' + String(s.admNo || '').trim()));
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('pp_photo_') && !keepKeys.has(k)) {
+        localStorage.removeItem(k);
+      }
+    }
+  } catch (e) {}
+}
+
 function apiCall(params, cb) {
   const cbName = 'pp_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
   const script = document.createElement('script');
@@ -282,7 +318,7 @@ window.onload = function() {
         activeStudent = found;
         activeSchool = found.school || 'SSVM';
         role = localStorage.getItem('pp_role') || 'parent';
-        showDueArrear = localStorage.getItem('pp_show_due_' + activeSchool) !== 'NO';
+        showDueArrear = found.showDueArrear !== undefined ? found.showDueArrear : (localStorage.getItem('pp_show_due_' + activeSchool) !== 'NO');
         openPortal();
       }
     } catch (e) {}
@@ -300,8 +336,9 @@ function doLogin() {
     activeStudent = res.student;
     activeSchool = res.school;
     activeStudent.school = activeSchool;
+    activeStudent.showDueArrear = res.showDueArrear !== false;
     role = res.role;
-    showDueArrear = res.showDueArrear !== false;
+    showDueArrear = activeStudent.showDueArrear;
     safeStorageSet('pp_show_due_' + activeSchool, showDueArrear ? 'YES' : 'NO');
     if (role === 'master') {
       masterPassVerified = pw;
@@ -331,20 +368,28 @@ function saveSibling(stu) {
 
 function renderDueCard() {
   const dueBox = document.getElementById('dueCard');
-  if (!showDueArrear) { dueBox.classList.add('hidden'); return; }
-  const schoolDue = Number(activeStudent.schoolDue || 0);
-  const carDue = Number(activeStudent.carDue || 0);
-  const tuitionDue = Number(activeStudent.tuitionDue || 0);
-  const lines = [];
-  if (schoolDue > 0) lines.push(`<div><b>School Due: ₹${schoolDue}</b></div>`);
-  if (carDue > 0) lines.push(`<div><b>Car Due: ₹${carDue}</b></div>`);
-  if (tuitionDue > 0) lines.push(`<div><b>* Tuition Due: ₹${tuitionDue}</b></div>`);
-  if (!lines.length) { dueBox.classList.add('hidden'); return; }
+  const flagAllowed = showDueArrear !== false && localStorage.getItem('pp_show_due_' + activeSchool) !== 'NO';
+  if (!flagAllowed) { dueBox.classList.add('hidden'); dueBox.innerHTML = ''; return; }
+
+  const schoolDue  = Number(activeStudent.schoolDue  ?? activeStudent.totalDue ?? 0);
+  const carDue     = Number(activeStudent.carDue     ?? 0);
+  const tuitionDue = Number(activeStudent.tuitionDue ?? 0);
+
+  const parts = [];
+  if (schoolDue > 0)  parts.push(`<span>School Due: ₹${schoolDue}</span>`);
+  if (carDue > 0)     parts.push(`<span>Car Due: ₹${carDue}</span>`);
+  if (tuitionDue > 0) parts.push(`<span>* Tuition Due: ₹${tuitionDue}</span>`);
+
+  if (!parts.length) { dueBox.classList.add('hidden'); dueBox.innerHTML = ''; return; }
+
   dueBox.classList.remove('hidden');
-  dueBox.innerHTML = lines.join('') + `<p style="font-size:12px; margin:7px 0 0;">Please clear all your pending dues and cooperate in the smooth management of the school.</p>`;
+  dueBox.innerHTML =
+    `<div style="display:flex; flex-wrap:wrap; gap:12px; font-size:15px; font-weight:700; color:#fecaca;">${parts.join(' • ')}</div>` +
+    `<p style="font-size:12px; margin:7px 0 0; color:#fee2e2;">Please clear all your pending dues and cooperate in the smooth management of the school.</p>`;
 }
 
 function openPortal() {
+  cleanupPhotoCache();
   document.getElementById('loginView').classList.add('hidden');
   document.getElementById('portalView').classList.remove('hidden');
   document.getElementById('masterBox').classList.toggle('hidden', role !== 'master');
@@ -378,14 +423,8 @@ function loadMediaCached() {
 
   apiCall({ action: 'media', admNo: admKey, school: activeSchool }, res => {
     if (!res || !res.ok) return;
-    if (res.banner) {
-      bannerEl.src = res.banner;
-      safeStorageSet('pp_banner_' + activeSchool, res.banner);
-    }
-    if (res.studentPhoto) {
-      photoEl.src = res.studentPhoto;
-      safeStorageSet('pp_photo_' + admKey, res.studentPhoto);
-    }
+    if (res.banner) { bannerEl.src = res.banner; safeStorageSet('pp_banner_' + activeSchool, res.banner); }
+    if (res.studentPhoto) { photoEl.src = res.studentPhoto; safeStorageSet('pp_photo_' + admKey, res.studentPhoto); }
     mediaCache[admKey] = { fatherPhoto: res.fatherPhoto || '', motherPhoto: res.motherPhoto || '' };
     if (!document.getElementById('tabSupport').classList.contains('hidden')) renderParentPhotos();
   });
@@ -412,14 +451,43 @@ function saveDueSetting() {
   const chosen = document.getElementById('dueSettingSelect').value;
   document.getElementById('dueSettingMsg').textContent = 'Saving...';
   apiCall({ action: 'setDueSetting', school: activeSchool, pass: masterPassVerified, showDue: chosen }, res => {
-    if (!res || !res.ok) {
-      document.getElementById('dueSettingMsg').textContent = (res && res.msg) || 'Failed.';
-      return;
-    }
+    if (!res || !res.ok) { document.getElementById('dueSettingMsg').textContent = (res && res.msg) || 'Failed.'; return; }
     showDueArrear = res.showDue === 'YES';
+    activeStudent.showDueArrear = showDueArrear;
     safeStorageSet('pp_show_due_' + activeSchool, res.showDue);
     renderDueCard();
     document.getElementById('dueSettingMsg').textContent = 'Saved in I1: ' + res.showDue;
+  });
+}
+
+function runCreatePasswords() {
+  document.getElementById('dueSettingMsg').textContent = 'Generating missing User ID & 4-digit passwords...';
+  apiCall({ action: 'createPasswordsAdmin', pass: masterPassVerified }, res => {
+    if (!res || !res.ok) return (document.getElementById('dueSettingMsg').textContent = (res && res.msg) || 'Failed.');
+    document.getElementById('dueSettingMsg').textContent = `Done! New UID: ${res.uidCreated}, New Passwords: ${res.passCreated}`;
+  });
+}
+
+function togglePasswordSearch() {
+  document.getElementById('pwSearchBox').classList.toggle('hidden');
+}
+
+function searchPasswords() {
+  const mode = document.getElementById('pwSearchMode').value;
+  const query = document.getElementById('pwSearchInput').value.trim();
+  const box = document.getElementById('pwSearchResults');
+  box.innerHTML = '<span class="muted">Searching...</span>';
+  apiCall({ action: 'searchPasswords', pass: masterPassVerified, query, mode }, res => {
+    if (!res || !res.ok) { box.innerHTML = `<span style="color:#f87171;">${(res && res.msg) || 'Error'}</span>`; return; }
+    const list = res.results || [];
+    if (!list.length) { box.innerHTML = '<span class="muted">No matching student found.</span>'; return; }
+    const portalLink = res.portalUrl || PORTAL_WEB_URL;
+    box.innerHTML = list.map(x => {
+      const msg = `Dear parents, your Student Name: ${x.name}, User ID: ${x.userId}, Password: ${x.password}. Portal Link: ${portalLink}`;
+      const phone = String(x.whatsapp || '').replace(/\D/g, '');
+      const waHref = phone ? `https://wa.me/${phone.length === 10 ? '91' + phone : phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      return `<div class="pw-item"><b>${x.name}</b> (${x.admNo}, ${x.className} ${x.section})<br>User ID: <b>${x.userId}</b> | Password: <b>${x.password}</b><br><span class="muted">WhatsApp: ${x.whatsapp || 'N/A'}</span><br><a class="grp-link wa" style="margin-top:6px; padding:7px 10px; font-size:12px;" href="${waHref}" target="_blank" rel="noopener">💬 Send on WhatsApp</a></div>`;
+    }).join('');
   });
 }
 
@@ -456,7 +524,6 @@ function uploadParentPhoto(side, inputEl) {
   reader.onload = function(ev) {
     const img = new Image();
     img.onload = function() {
-      // Passport-size (3:4 portrait) crop & compress to small KB
       const targetW = 360, targetH = 480;
       const canvas = document.createElement('canvas');
       canvas.width = targetW; canvas.height = targetH;
@@ -464,13 +531,8 @@ function uploadParentPhoto(side, inputEl) {
       const targetRatio = targetW / targetH;
       const imgRatio = img.width / img.height;
       let sx = 0, sy = 0, sw = img.width, sh = img.height;
-      if (imgRatio > targetRatio) {
-        sw = Math.round(img.height * targetRatio);
-        sx = Math.round((img.width - sw) / 2);
-      } else {
-        sh = Math.round(img.width / targetRatio);
-        sy = Math.round((img.height - sh) / 2);
-      }
+      if (imgRatio > targetRatio) { sw = Math.round(img.height * targetRatio); sx = Math.round((img.width - sw) / 2); }
+      else { sh = Math.round(img.width / targetRatio); sy = Math.round((img.height - sh) / 2); }
       ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
       const compressed = canvas.toDataURL('image/jpeg', 0.65);
 
@@ -501,10 +563,7 @@ function submitChangePassword() {
   document.getElementById('cpMsg').textContent = 'Updating...';
   apiCall({ action: 'changePassword', userId: uid, oldPassword: oldP, newPassword: newP }, res => {
     document.getElementById('cpMsg').textContent = (res && res.msg) || 'Failed.';
-    if (res && res.ok) {
-      document.getElementById('cpOldPass').value = '';
-      document.getElementById('cpNewPass').value = '';
-    }
+    if (res && res.ok) { document.getElementById('cpOldPass').value = ''; document.getElementById('cpNewPass').value = ''; }
   });
 }
 
@@ -527,7 +586,8 @@ function masterSwitch() {
   apiCall({ action: 'findStudent', admNo: adm }, res => {
     if (!res || !res.ok) return alert((res && res.msg) || 'Not found');
     activeStudent = res.student; activeSchool = res.school; activeStudent.school = activeSchool;
-    showDueArrear = res.showDueArrear !== false;
+    activeStudent.showDueArrear = res.showDueArrear !== false;
+    showDueArrear = activeStudent.showDueArrear;
     saveSibling(activeStudent); openPortal();
   });
 }
@@ -548,7 +608,8 @@ function promptAddStudent() {
     const uid = prompt('Enter new Student User ID:'); if (!uid) return;
     apiCall({ action: 'findStudent', admNo: uid }, res => {
       if (!res || !res.ok) return alert((res && res.msg) || 'Not found');
-      res.student.school = res.school; saveSibling(res.student); activeStudent = res.student; activeSchool = res.school; openPortal();
+      res.student.school = res.school; res.student.showDueArrear = res.showDueArrear !== false;
+      saveSibling(res.student); activeStudent = res.student; activeSchool = res.school; openPortal();
     });
   });
 }

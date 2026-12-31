@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -108,7 +108,7 @@
     </div>
 
     <div id="tabGroups" class="card hidden">
-      <h3>Telegram & WhatsApp Groups</h3>
+      <h3>Telegram &amp; WhatsApp Groups</h3>
       <div id="groupsContent"></div>
     </div>
 
@@ -184,12 +184,27 @@ let activeStudent = null, activeSchool = 'SSVM', role = 'parent', cachedExams = 
 function apiCall(params, cb) {
   const cbName = 'pp_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
   const script = document.createElement('script');
+  let done = false;
+  const timer = setTimeout(function() {
+    if (done) return;
+    done = true;
+    delete window[cbName];
+    script.remove();
+    cb({ ok: false, msg: 'Request timed out. Please try again.' });
+  }, 15000);
+
   window[cbName] = function(data) {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
     delete window[cbName];
     script.remove();
     cb(data);
   };
   script.onerror = function() {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
     delete window[cbName];
     script.remove();
     cb({ ok: false, msg: 'Network error connecting to portal API.' });
@@ -203,26 +218,41 @@ window.onload = function() {
   const saved = localStorage.getItem('pp_students');
   const activeId = localStorage.getItem('pp_active');
   if (saved && activeId) {
-    const list = JSON.parse(saved);
-    const found = list.find(s => s.userId === activeId) || list[0];
-    if (found) {
-      activeStudent = found;
-      activeSchool = found.school || 'SSVM';
-      role = localStorage.getItem('pp_role') || 'parent';
-      openPortal();
-    }
+    try {
+      const list = JSON.parse(saved);
+      const found = list.find(s => s.userId === activeId) || list[0];
+      if (found) {
+        activeStudent = found;
+        activeSchool = found.school || 'SSVM';
+        role = localStorage.getItem('pp_role') || 'parent';
+        openPortal();
+      }
+    } catch (e) {}
   }
 };
 
 function doLogin() {
   const id = document.getElementById('loginId').value.trim();
   const pw = document.getElementById('loginPass').value.trim();
+  if (!id || !pw) {
+    document.getElementById('loginMsg').textContent = 'Enter User ID and Password.';
+    return;
+  }
   document.getElementById('loginMsg').textContent = 'Checking...';
   apiCall({ action: 'login', userId: id, password: pw }, res => {
-    if (!res.ok) { document.getElementById('loginMsg').textContent = res.msg; return; }
-    activeStudent = res.student; activeSchool = res.school; activeStudent.school = activeSchool; role = res.role;
+    if (!res || !res.ok) {
+      document.getElementById('loginMsg').textContent = (res && res.msg) || 'Login failed.';
+      return;
+    }
+    document.getElementById('loginMsg').textContent = '';
+    activeStudent = res.student;
+    activeSchool = res.school;
+    activeStudent.school = activeSchool;
+    role = res.role;
     if (role === 'master') {
-      localStorage.setItem('pp_role', 'master'); saveSibling(activeStudent); openPortal();
+      localStorage.setItem('pp_role', 'master');
+      saveSibling(activeStudent);
+      openPortal();
     } else {
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('confirmView').classList.remove('hidden');
@@ -233,13 +263,16 @@ function doLogin() {
 }
 
 function confirmStudent() {
-  localStorage.setItem('pp_role', 'parent'); saveSibling(activeStudent);
-  document.getElementById('confirmView').classList.add('hidden'); openPortal();
+  localStorage.setItem('pp_role', 'parent');
+  saveSibling(activeStudent);
+  document.getElementById('confirmView').classList.add('hidden');
+  openPortal();
 }
 
 function saveSibling(stu) {
   let list = JSON.parse(localStorage.getItem('pp_students') || '[]');
-  list = list.filter(s => s.userId !== stu.userId); list.push(stu);
+  list = list.filter(s => s.userId !== stu.userId);
+  list.push(stu);
   localStorage.setItem('pp_students', JSON.stringify(list));
   localStorage.setItem('pp_active', stu.userId);
 }
@@ -259,20 +292,38 @@ function openPortal() {
     if (Number(activeStudent.tuitionDue) > 0) html += `Tuition Due: ₹${activeStudent.tuitionDue}<br>`;
     html += `<p style="font-size:12px; margin:7px 0 0;">Please clear all your pending dues and cooperate in the smooth management of the school.</p>`;
     dueBox.innerHTML = html;
-  } else dueBox.classList.add('hidden');
+  } else {
+    dueBox.classList.add('hidden');
+  }
   loadMediaCached();
 }
 
 function loadMediaCached() {
-  const bannerEl = document.getElementById('headerBanner'), photoEl = document.getElementById('stuPhoto');
+  const bannerEl = document.getElementById('headerBanner');
+  const photoEl = document.getElementById('stuPhoto');
   const cachedBanner = localStorage.getItem('pp_banner_' + activeSchool);
-  const cachedPhoto = localStorage.getItem('pp_photo'), cachedPhotoId = localStorage.getItem('pp_photo_id');
+  const cachedPhoto = localStorage.getItem('pp_photo');
+  const cachedPhotoId = localStorage.getItem('pp_photo_id');
   if (cachedBanner) bannerEl.src = cachedBanner;
-  if (cachedPhoto && cachedPhotoId === activeStudent.userId) photoEl.src = cachedPhoto; else photoEl.removeAttribute('src');
+  if (cachedPhoto && cachedPhotoId === activeStudent.userId) {
+    photoEl.src = cachedPhoto;
+  } else {
+    photoEl.removeAttribute('src');
+  }
   if (!cachedBanner || cachedPhotoId !== activeStudent.userId) {
     apiCall({ action: 'media', admNo: activeStudent.admNo, school: activeSchool }, res => {
-      if (res.banner) { bannerEl.src = res.banner; try { localStorage.setItem('pp_banner_' + activeSchool, res.banner); } catch(e){} }
-      if (res.studentPhoto) { photoEl.src = res.studentPhoto; try { localStorage.setItem('pp_photo', res.studentPhoto); localStorage.setItem('pp_photo_id', activeStudent.userId); } catch(e){} }
+      if (!res || !res.ok) return;
+      if (res.banner) {
+        bannerEl.src = res.banner;
+        try { localStorage.setItem('pp_banner_' + activeSchool, res.banner); } catch (e) {}
+      }
+      if (res.studentPhoto) {
+        photoEl.src = res.studentPhoto;
+        try {
+          localStorage.setItem('pp_photo', res.studentPhoto);
+          localStorage.setItem('pp_photo_id', activeStudent.userId);
+        } catch (e) {}
+      }
     });
   }
 }
@@ -287,34 +338,53 @@ function renderSiblings() {
 function switchSibling(uid) {
   const list = JSON.parse(localStorage.getItem('pp_students') || '[]');
   const found = list.find(s => s.userId === uid);
-  if (found) { activeStudent = found; activeSchool = found.school || 'SSVM'; localStorage.setItem('pp_active', uid); openPortal(); }
+  if (found) {
+    activeStudent = found;
+    activeSchool = found.school || 'SSVM';
+    localStorage.setItem('pp_active', uid);
+    openPortal();
+  }
 }
 
 function masterSwitch() {
   const adm = document.getElementById('masterAdmInput').value.trim();
   if (!adm) return;
   apiCall({ action: 'findStudent', admNo: adm }, res => {
-    if (!res.ok) return alert(res.msg);
-    activeStudent = res.student; activeSchool = res.school; activeStudent.school = activeSchool; saveSibling(activeStudent); openPortal();
+    if (!res || !res.ok) return alert((res && res.msg) || 'Not found');
+    activeStudent = res.student;
+    activeSchool = res.school;
+    activeStudent.school = activeSchool;
+    saveSibling(activeStudent);
+    openPortal();
   });
 }
 
 function promptChangeStudent() {
-  const p = prompt('Enter Office Password:'); if (!p) return;
+  const p = prompt('Enter Office Password:');
+  if (!p) return;
   apiCall({ action: 'verifyRole', role: 'office', pass: p }, r => {
-    if (!r.ok) return alert('Wrong Office Password');
-    localStorage.removeItem('pp_students'); localStorage.removeItem('pp_active'); localStorage.removeItem('pp_role'); location.reload();
+    if (!r || !r.ok) return alert('Wrong Office Password');
+    localStorage.removeItem('pp_students');
+    localStorage.removeItem('pp_active');
+    localStorage.removeItem('pp_role');
+    location.reload();
   });
 }
 
 function promptAddStudent() {
-  const p = prompt('Enter Master Password:'); if (!p) return;
+  const p = prompt('Enter Master Password:');
+  if (!p) return;
   apiCall({ action: 'verifyRole', role: 'master', pass: p }, r => {
-    if (!r.ok) return alert('Wrong Master Password');
-    const uid = prompt('Enter new Student User ID:'); if (!uid) return;
+    if (!r || !r.ok) return alert('Wrong Master Password');
+    const uid = prompt('Enter new Student User ID:');
+    if (!uid) return;
     apiCall({ action: 'findStudent', admNo: uid }, res => {
-      if (!res.ok) return alert(res.msg);
-      res.student.school = res.school; saveSibling(res.student); activeStudent = res.student; activeSchool = res.school; openPortal();
+      if (!res || !res.ok) return alert((res && res.msg) || 'Not found');
+      res.student.school = res.school;
+      saveSibling(res.student);
+      activeStudent = res.student;
+      activeSchool = res.school;
+      openPortal();
     });
   });
 }
@@ -327,9 +397,13 @@ function showTab(id) {
 function loadResults() {
   document.getElementById('resultTable').innerHTML = '<p class="muted">Loading results...</p>';
   apiCall({ action: 'results', admNo: activeStudent.admNo }, res => {
-    cachedExams = res.exams || [];
+    cachedExams = (res && res.exams) || [];
     const sel = document.getElementById('examSelect');
-    if (!cachedExams.length) { sel.innerHTML = ''; document.getElementById('resultTable').innerHTML = 'No results found.'; return; }
+    if (!cachedExams.length) {
+      sel.innerHTML = '';
+      document.getElementById('resultTable').innerHTML = 'No results found.';
+      return;
+    }
     sel.innerHTML = cachedExams.map((e, i) => `<option value="${i}">${e.examName}</option>`).join('');
     sel.selectedIndex = cachedExams.length - 1;
     renderSelectedExam();
@@ -337,7 +411,8 @@ function loadResults() {
 }
 
 function renderSelectedExam() {
-  const ex = cachedExams[document.getElementById('examSelect').value]; if (!ex) return;
+  const ex = cachedExams[document.getElementById('examSelect').value];
+  if (!ex) return;
   let html = `<table><tr><th>Subject</th><th>Mark</th></tr>`;
   ex.subjects.forEach(s => html += `<tr><td>${s.name}</td><td>${s.mark}</td></tr>`);
   html += `<tr><th>Total</th><th>${ex.total} / ${ex.fullMark} (${ex.percent}%)</th></tr></table>`;
@@ -353,14 +428,14 @@ function loadGroups() {
   if (activeSchool === 'XAVIER') {
     const matched = XAVIER_GROUPS[clsKey] || XAVIER_GROUPS[clsRaw];
     if (matched) html += `<a class="grp-link" href="${matched}" target="_blank" rel="noopener">⭐ Your Class (${activeStudent.className}) Telegram</a>`;
-    html += `<a class="grp-link album" href="${XAVIER_ALBUM_URL}" target="_blank" rel="noopener">📸 Photos & Videos Album (Telegram)</a>`;
+    html += `<a class="grp-link album" href="${XAVIER_ALBUM_URL}" target="_blank" rel="noopener">📸 Photos &amp; Videos Album (Telegram)</a>`;
     Object.keys(XAVIER_GROUPS).forEach(k => html += `<a class="grp-link" href="${XAVIER_GROUPS[k]}" target="_blank" rel="noopener">${k.toUpperCase()} Telegram</a>`);
   } else {
     const matched = SSVM_GROUPS[fullKey] || SSVM_GROUPS[clsKey];
     if (matched) html += `<a class="grp-link" href="${matched}" target="_blank" rel="noopener">⭐ Your Class (${activeStudent.className} ${activeStudent.section || ''}) Telegram</a>`;
     html += `<a class="grp-link wa" href="${SSVM_WA_URL}" target="_blank" rel="noopener">💬 SSVM WhatsApp Group</a>`;
     html += `<a class="grp-link" href="${SSVM_SCHOOL_TG_URL}" target="_blank" rel="noopener">📢 School Telegram Group</a>`;
-    html += `<a class="grp-link album" href="${SSVM_ALBUM_URL}" target="_blank" rel="noopener">📸 Photos & Videos Album (Telegram)</a>`;
+    html += `<a class="grp-link album" href="${SSVM_ALBUM_URL}" target="_blank" rel="noopener">📸 Photos &amp; Videos Album (Telegram)</a>`;
     Object.keys(SSVM_GROUPS).forEach(k => html += `<a class="grp-link" href="${SSVM_GROUPS[k]}" target="_blank" rel="noopener">Class ${k.toUpperCase()} Telegram</a>`);
   }
   document.getElementById('groupsContent').innerHTML = html;
@@ -372,7 +447,7 @@ function loadLocation() {
 
 function loadDonations() {
   apiCall({ action: 'donations' }, res => {
-    const list = res.list || [];
+    const list = (res && res.list) || [];
     document.getElementById('donorScroll').innerHTML = list.length
       ? `<marquee>${list.map(d => `${d.name}: ₹${d.amount}`).join('  ★  ')}</marquee>`
       : 'No donations yet.';
@@ -380,25 +455,34 @@ function loadDonations() {
 }
 
 function submitDonation() {
-  const amt = document.getElementById('donAmt').value, note = document.getElementById('donNote').value;
+  const amt = document.getElementById('donAmt').value;
+  const note = document.getElementById('donNote').value;
   if (!amt || Number(amt) <= 0) return alert('Enter valid amount.');
   apiCall({ action: 'donate', admNo: activeStudent.admNo, name: activeStudent.name, amount: amt, note }, () => {
-    alert('Thank you for your support!'); document.getElementById('donAmt').value = ''; document.getElementById('donNote').value = ''; loadDonations();
+    alert('Thank you for your support!');
+    document.getElementById('donAmt').value = '';
+    document.getElementById('donNote').value = '';
+    loadDonations();
   });
 }
 
 function submitReferral() {
-  const n = document.getElementById('refName').value.trim(), c = document.getElementById('refClass').value.trim(), m = document.getElementById('refMob').value.trim();
+  const n = document.getElementById('refName').value.trim();
+  const c = document.getElementById('refClass').value.trim();
+  const m = document.getElementById('refMob').value.trim();
   if (!n || !m) return alert('Enter Student Name & Mobile No.');
   apiCall({ action: 'refer', admNo: activeStudent.admNo, name: n, cls: c, mobile: m }, () => {
-    alert('Referral submitted!'); document.getElementById('refName').value = ''; document.getElementById('refClass').value = ''; document.getElementById('refMob').value = '';
+    alert('Referral submitted!');
+    document.getElementById('refName').value = '';
+    document.getElementById('refClass').value = '';
+    document.getElementById('refMob').value = '';
   });
 }
 
 function loadMySchool() {
   const t = document.getElementById('msType').value;
   apiCall({ action: 'myschoolGet', type: t }, res => {
-    const list = res.list || [];
+    const list = (res && res.list) || [];
     document.getElementById('msList').innerHTML = list.length
       ? list.map(i => `<p style="border-bottom:1px solid rgba(255,255,255,0.12); padding-bottom:6px;"><b>${i.name}</b>: ${i.statement}</p>`).join('')
       : 'No approved statements yet.';
@@ -409,7 +493,8 @@ function submitMySchool() {
   const txt = document.getElementById('msText').value.trim();
   if (!txt) return alert('Write a statement first.');
   apiCall({ action: 'myschoolSubmit', type: document.getElementById('msType').value, admNo: activeStudent.admNo, name: activeStudent.name, statement: txt }, () => {
-    alert('Submitted for approval!'); document.getElementById('msText').value = '';
+    alert('Submitted for approval!');
+    document.getElementById('msText').value = '';
   });
 }
 </script>

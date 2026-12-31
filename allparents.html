@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parents Portal</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0; padding: 12px; min-height: 100vh; color: #f8fafc;
+      background: linear-gradient(135deg, #0f172a 0%, #312e81 38%, #0f766e 78%, #1e1b4b 100%);
+      background-attachment: fixed;
+    }
+    .container { max-width: 540px; margin: 0 auto; padding-bottom: 24px; }
+    .card {
+      background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 16px;
+      padding: 16px; margin-bottom: 14px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.38);
+    }
+    .banner { width: 100%; border-radius: 12px; display: block; margin-bottom: 10px; max-height: 160px; object-fit: cover; border: 1px solid rgba(56, 189, 248, 0.45); }
+    h2, h3, h4 { margin-top: 0; }
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; margin: 6px 0 10px; border-radius: 10px;
+      border: 1px solid #38bdf8; background: rgba(15, 23, 42, 0.92); color: #f8fafc; font-size: 15px; outline: none;
+    }
+    .neon-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .neon-btn {
+      flex: 1 1 auto; padding: 10px 12px; border-radius: 999px; font-weight: 600; font-size: 13px;
+      cursor: pointer; color: #e2e8f0; background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid #38bdf8; box-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
+      text-align: center; text-decoration: none; transition: 0.2s;
+    }
+    .neon-btn.purple { border-color: #a855f7; box-shadow: 0 0 8px rgba(168, 85, 247, 0.45); }
+    .neon-btn.green { border-color: #22c55e; box-shadow: 0 0 8px rgba(34, 197, 94, 0.45); }
+    .neon-btn.active, .neon-btn:hover { background: #38bdf8; color: #0f172a; box-shadow: 0 0 16px #38bdf8; }
+    .neon-btn.purple.active, .neon-btn.purple:hover { background: #a855f7; color: #fff; box-shadow: 0 0 16px #a855f7; }
+    .neon-btn.green.active, .neon-btn.green:hover { background: #22c55e; color: #052e16; box-shadow: 0 0 16px #22c55e; }
+    .profile-row { display: flex; gap: 12px; align-items: center; }
+    .photo { width: 94px; height: 114px; border-radius: 10px; object-fit: cover; border: 2px solid #38bdf8; background: #1e293b; flex-shrink: 0; }
+    .due-box { background: rgba(220, 38, 38, 0.22); border: 1.5px solid #ef4444; border-radius: 14px; padding: 13px; }
+    .hidden { display: none !important; }
+    .grp-link { display: block; text-decoration: none; color: #fff; padding: 11px 12px; margin: 7px 0; border-radius: 10px; background: rgba(56, 189, 248, 0.16); border: 1px solid #38bdf8; font-weight: 600; font-size: 14px; }
+    .grp-link.wa { background: rgba(34, 197, 94, 0.18); border-color: #22c55e; }
+    .grp-link.album { background: rgba(168, 85, 247, 0.20); border-color: #a855f7; }
+    .ticker { background: rgba(168, 85, 247, 0.22); border: 1px solid rgba(168, 85, 247, 0.5); padding: 9px; border-radius: 10px; font-size: 13px; margin-bottom: 10px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    th, td { border: 1px solid rgba(148, 163, 184, 0.32); padding: 7px; text-align: left; }
+    th { background: rgba(56, 189, 248, 0.22); }
+    .badge { display: inline-block; margin-top: 4px; padding: 3px 8px; border-radius: 999px; font-size: 12px; background: rgba(34, 197, 94, 0.22); border: 1px solid #22c55e; color: #bbf7d0; }
+    .muted { color: #cbd5e1; font-size: 12px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div id="loginView" class="card">
+    <h2 style="text-align:center;">Parents Portal</h2>
+    <input id="loginId" placeholder="User ID" inputmode="numeric">
+    <input id="loginPass" type="password" placeholder="Password" inputmode="numeric">
+    <button class="neon-btn active" style="width:100%;" onclick="doLogin()">Login</button>
+    <p id="loginMsg" style="color:#f87171; font-size:13px; text-align:center;"></p>
+  </div>
+
+  <div id="confirmView" class="card hidden">
+    <h3 style="text-align:center;">Confirm Student</h3>
+    <div id="confirmContent" style="font-size:14px; line-height:1.6;"></div>
+    <button class="neon-btn green active" style="width:100%; margin-top:12px;" onclick="confirmStudent()">OK, Continue</button>
+  </div>
+
+  <div id="portalView" class="hidden">
+    <img id="headerBanner" class="banner" alt="School Banner">
+
+    <div id="masterBox" class="card hidden">
+      <div style="display:flex; gap:8px;">
+        <input id="masterAdmInput" placeholder="Admission No." style="margin:0;">
+        <button class="neon-btn purple active" style="flex:0 0 auto; padding:10px 18px;" onclick="masterSwitch()">Go</button>
+      </div>
+    </div>
+
+    <div id="siblingBar" class="neon-bar"></div>
+
+    <div class="neon-bar">
+      <button class="neon-btn purple" onclick="promptChangeStudent()">Change Student</button>
+      <button class="neon-btn green" onclick="promptAddStudent()">Add Student</button>
+    </div>
+
+    <div class="card">
+      <div class="profile-row">
+        <img id="stuPhoto" class="photo" alt="Student Photo">
+        <div id="stuInfo" style="font-size:13px; line-height:1.58;"></div>
+      </div>
+    </div>
+
+    <div id="dueCard" class="card due-box hidden"></div>
+
+    <div class="neon-bar">
+      <a class="neon-btn green" href="https://softech2raj-lab.github.io/star-tutorial-quiz/" target="_blank" rel="noopener">Learn</a>
+      <button class="neon-btn" onclick="showTab('tabResult'); loadResults();">Result</button>
+      <button class="neon-btn purple" onclick="showTab('tabGroups'); loadGroups();">Groups</button>
+      <button class="neon-btn green" onclick="showTab('tabSupport'); loadDonations();">Parents Support</button>
+      <button class="neon-btn" onclick="showTab('tabLocation'); loadLocation();">School Location</button>
+      <button class="neon-btn purple" onclick="showTab('tabMySchool'); loadMySchool();">My School</button>
+    </div>
+
+    <div id="tabResult" class="card hidden">
+      <h3>Exam Result</h3>
+      <select id="examSelect" onchange="renderSelectedExam()"></select>
+      <div id="resultTable"></div>
+    </div>
+
+    <div id="tabGroups" class="card hidden">
+      <h3>Telegram & WhatsApp Groups</h3>
+      <div id="groupsContent"></div>
+    </div>
+
+    <div id="tabSupport" class="card hidden">
+      <h3>Parents Support</h3>
+      <div id="donorScroll" class="ticker">Loading donors...</div>
+      <input id="donAmt" type="number" placeholder="Donation Amount (₹)">
+      <input id="donNote" placeholder="Note / Purpose">
+      <button class="neon-btn green active" style="width:100%;" onclick="submitDonation()">Donate</button>
+      <hr style="border-color:rgba(255,255,255,0.16); margin:16px 0;">
+      <h4>Refer a Student</h4>
+      <input id="refName" placeholder="Student Name">
+      <input id="refClass" placeholder="Class">
+      <input id="refMob" placeholder="Mobile No.">
+      <button class="neon-btn purple active" style="width:100%;" onclick="submitReferral()">Submit Referral</button>
+    </div>
+
+    <div id="tabLocation" class="card hidden">
+      <h3>School Location</h3>
+      <div id="locationContent"></div>
+    </div>
+
+    <div id="tabMySchool" class="card hidden">
+      <h3>My School Competition</h3>
+      <select id="msType" onchange="loadMySchool()">
+        <option value="parent">For Parents</option>
+        <option value="student">For Students</option>
+      </select>
+      <textarea id="msText" rows="3" placeholder="Write your statement about the school..."></textarea>
+      <button class="neon-btn purple active" style="width:100%;" onclick="submitMySchool()">Submit</button>
+      <div id="msList" style="margin-top:12px; font-size:13px;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ଆପଣଙ୍କ Apps Script Web App URL (https://script.google.com/macros/s/.../exec) ଏଠାରେ ବସାନ୍ତୁ
+const API_URL = "PASTE_YOUR_APPS_SCRIPT_WEB_APP_EXEC_URL_HERE";
+
+const SSVM_GROUPS = {
+  "aruna": "https://t.me/+U51ChWEtFec3YWY9",
+  "udaya-a": "https://t.me/+ecoBF0eCEGwxMzU1",
+  "udaya-b": "https://t.me/+WVmQFm6Ahpk3Mjk1",
+  "1-a": "https://t.me/+Jj7rMeBKgXFjNjBl",
+  "1-b": "https://t.me/+wRQCTMV_g-hmMDVl",
+  "2-a": "https://t.me/+w5PKT04UpW1iZDg1",
+  "2-b": "https://t.me/+w0E47wZQWzExN2Rl",
+  "3-a": "https://t.me/+VfMGnyPAQNk5NmVl",
+  "3-b": "https://t.me/+dH4EX-eqaks0ZTJl",
+  "4-a": "https://t.me/+i5AI9ih6XCFlODA1",
+  "4-b": "https://t.me/+OOOcq8JRiU9hZDhl",
+  "5-a": "https://t.me/+dWlNqwGHYos4NDU1",
+  "5-b": "https://t.me/+ZQ3QrTe9jGFhMjM1",
+  "6": "https://t.me/+teY3INe-bsUwNDhl",
+  "7": "https://t.me/+d56Bdm-XZ_wxNjZl",
+  "8": "https://t.me/+8p8qp2jQKiY0NmY1",
+  "9": "https://t.me/+LksK0nvxcoAzN2Q1",
+  "10": "https://t.me/+AHm72ep5VnJlMzQ1"
+};
+const XAVIER_GROUPS = {
+  "play": "https://t.me/+G6oFQjWhxsliMTM1",
+  "nursery": "https://t.me/+v458FfBPLrQxZDk1",
+  "lkg": "https://t.me/+oOKkZobwqz80NjY1",
+  "ukg": "https://t.me/+pWn8hnd3Sq02NjA1"
+};
+const SSVM_WA_URL = "https://chat.whatsapp.com/GbbiAsXDVPvJ9HNmrtOn4Z";
+const SSVM_SCHOOL_TG_URL = "https://t.me/joinchat/iTueM5Wz_8w2ODFl";
+const SSVM_ALBUM_URL = "https://t.me/ssvmalbum";
+const XAVIER_ALBUM_URL = "https://t.me/+xtCFE2uki85mMDBl";
+const SSVM_MAP_URL = "https://maps.app.goo.gl/ZbLN63184JRmjv2NA?g_st=ac";
+
+let activeStudent = null, activeSchool = 'SSVM', role = 'parent', cachedExams = [];
+
+function apiCall(params, cb) {
+  const cbName = 'pp_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+  const script = document.createElement('script');
+  window[cbName] = function(data) {
+    delete window[cbName];
+    script.remove();
+    cb(data);
+  };
+  script.onerror = function() {
+    delete window[cbName];
+    script.remove();
+    cb({ ok: false, msg: 'Network error connecting to portal API.' });
+  };
+  const qs = new URLSearchParams(Object.assign({}, params, { callback: cbName })).toString();
+  script.src = API_URL + '?' + qs;
+  document.body.appendChild(script);
+}
+
+window.onload = function() {
+  const saved = localStorage.getItem('pp_students');
+  const activeId = localStorage.getItem('pp_active');
+  if (saved && activeId) {
+    const list = JSON.parse(saved);
+    const found = list.find(s => s.userId === activeId) || list[0];
+    if (found) {
+      activeStudent = found;
+      activeSchool = found.school || 'SSVM';
+      role = localStorage.getItem('pp_role') || 'parent';
+      openPortal();
+    }
+  }
+};
+
+function doLogin() {
+  const id = document.getElementById('loginId').value.trim();
+  const pw = document.getElementById('loginPass').value.trim();
+  document.getElementById('loginMsg').textContent = 'Checking...';
+  apiCall({ action: 'login', userId: id, password: pw }, res => {
+    if (!res.ok) { document.getElementById('loginMsg').textContent = res.msg; return; }
+    activeStudent = res.student; activeSchool = res.school; activeStudent.school = activeSchool; role = res.role;
+    if (role === 'master') {
+      localStorage.setItem('pp_role', 'master'); saveSibling(activeStudent); openPortal();
+    } else {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('confirmView').classList.remove('hidden');
+      document.getElementById('confirmContent').innerHTML =
+        `<p><b>Name:</b> ${activeStudent.name}<br><b>Admission No:</b> ${activeStudent.admNo}<br><b>Father:</b> ${activeStudent.fatherName}<br><b>Mother:</b> ${activeStudent.motherName}<br><b>DOB:</b> ${activeStudent.dob}<br><b>Class:</b> ${activeStudent.className} ${activeStudent.section || ''}</p>`;
+    }
+  });
+}
+
+function confirmStudent() {
+  localStorage.setItem('pp_role', 'parent'); saveSibling(activeStudent);
+  document.getElementById('confirmView').classList.add('hidden'); openPortal();
+}
+
+function saveSibling(stu) {
+  let list = JSON.parse(localStorage.getItem('pp_students') || '[]');
+  list = list.filter(s => s.userId !== stu.userId); list.push(stu);
+  localStorage.setItem('pp_students', JSON.stringify(list));
+  localStorage.setItem('pp_active', stu.userId);
+}
+
+function openPortal() {
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('portalView').classList.remove('hidden');
+  document.getElementById('masterBox').classList.toggle('hidden', role !== 'master');
+  renderSiblings();
+  document.getElementById('stuInfo').innerHTML =
+    `<b style="font-size:15px;">${activeStudent.name}</b><br>Father: ${activeStudent.fatherName}<br>Mother: ${activeStudent.motherName}<br>DOB: ${activeStudent.dob}<br>Class: ${activeStudent.className} (${activeStudent.section || '-'})<br><span class="badge">Daily Exam Total: ${activeStudent.dailyExamTotal || 0}</span>`;
+  const dueBox = document.getElementById('dueCard');
+  if (Number(activeStudent.totalDue) > 0) {
+    dueBox.classList.remove('hidden');
+    let html = `<b style="font-size:15px;">Total Due: ₹${activeStudent.totalDue}</b><br>`;
+    if (Number(activeStudent.carDue) > 0) html += `Car Due: ₹${activeStudent.carDue}<br>`;
+    if (Number(activeStudent.tuitionDue) > 0) html += `Tuition Due: ₹${activeStudent.tuitionDue}<br>`;
+    html += `<p style="font-size:12px; margin:7px 0 0;">Please clear all your pending dues and cooperate in the smooth management of the school.</p>`;
+    dueBox.innerHTML = html;
+  } else dueBox.classList.add('hidden');
+  loadMediaCached();
+}
+
+function loadMediaCached() {
+  const bannerEl = document.getElementById('headerBanner'), photoEl = document.getElementById('stuPhoto');
+  const cachedBanner = localStorage.getItem('pp_banner_' + activeSchool);
+  const cachedPhoto = localStorage.getItem('pp_photo'), cachedPhotoId = localStorage.getItem('pp_photo_id');
+  if (cachedBanner) bannerEl.src = cachedBanner;
+  if (cachedPhoto && cachedPhotoId === activeStudent.userId) photoEl.src = cachedPhoto; else photoEl.removeAttribute('src');
+  if (!cachedBanner || cachedPhotoId !== activeStudent.userId) {
+    apiCall({ action: 'media', admNo: activeStudent.admNo, school: activeSchool }, res => {
+      if (res.banner) { bannerEl.src = res.banner; try { localStorage.setItem('pp_banner_' + activeSchool, res.banner); } catch(e){} }
+      if (res.studentPhoto) { photoEl.src = res.studentPhoto; try { localStorage.setItem('pp_photo', res.studentPhoto); localStorage.setItem('pp_photo_id', activeStudent.userId); } catch(e){} }
+    });
+  }
+}
+
+function renderSiblings() {
+  const list = JSON.parse(localStorage.getItem('pp_students') || '[]');
+  const bar = document.getElementById('siblingBar');
+  if (list.length <= 1) { bar.innerHTML = ''; return; }
+  bar.innerHTML = list.map(s => `<button class="neon-btn ${s.userId === activeStudent.userId ? 'active' : ''}" onclick="switchSibling('${s.userId}')">${s.name}</button>`).join('');
+}
+
+function switchSibling(uid) {
+  const list = JSON.parse(localStorage.getItem('pp_students') || '[]');
+  const found = list.find(s => s.userId === uid);
+  if (found) { activeStudent = found; activeSchool = found.school || 'SSVM'; localStorage.setItem('pp_active', uid); openPortal(); }
+}
+
+function masterSwitch() {
+  const adm = document.getElementById('masterAdmInput').value.trim();
+  if (!adm) return;
+  apiCall({ action: 'findStudent', admNo: adm }, res => {
+    if (!res.ok) return alert(res.msg);
+    activeStudent = res.student; activeSchool = res.school; activeStudent.school = activeSchool; saveSibling(activeStudent); openPortal();
+  });
+}
+
+function promptChangeStudent() {
+  const p = prompt('Enter Office Password:'); if (!p) return;
+  apiCall({ action: 'verifyRole', role: 'office', pass: p }, r => {
+    if (!r.ok) return alert('Wrong Office Password');
+    localStorage.removeItem('pp_students'); localStorage.removeItem('pp_active'); localStorage.removeItem('pp_role'); location.reload();
+  });
+}
+
+function promptAddStudent() {
+  const p = prompt('Enter Master Password:'); if (!p) return;
+  apiCall({ action: 'verifyRole', role: 'master', pass: p }, r => {
+    if (!r.ok) return alert('Wrong Master Password');
+    const uid = prompt('Enter new Student User ID:'); if (!uid) return;
+    apiCall({ action: 'findStudent', admNo: uid }, res => {
+      if (!res.ok) return alert(res.msg);
+      res.student.school = res.school; saveSibling(res.student); activeStudent = res.student; activeSchool = res.school; openPortal();
+    });
+  });
+}
+
+function showTab(id) {
+  ['tabResult','tabGroups','tabSupport','tabLocation','tabMySchool'].forEach(t => document.getElementById(t).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function loadResults() {
+  document.getElementById('resultTable').innerHTML = '<p class="muted">Loading results...</p>';
+  apiCall({ action: 'results', admNo: activeStudent.admNo }, res => {
+    cachedExams = res.exams || [];
+    const sel = document.getElementById('examSelect');
+    if (!cachedExams.length) { sel.innerHTML = ''; document.getElementById('resultTable').innerHTML = 'No results found.'; return; }
+    sel.innerHTML = cachedExams.map((e, i) => `<option value="${i}">${e.examName}</option>`).join('');
+    sel.selectedIndex = cachedExams.length - 1;
+    renderSelectedExam();
+  });
+}
+
+function renderSelectedExam() {
+  const ex = cachedExams[document.getElementById('examSelect').value]; if (!ex) return;
+  let html = `<table><tr><th>Subject</th><th>Mark</th></tr>`;
+  ex.subjects.forEach(s => html += `<tr><td>${s.name}</td><td>${s.mark}</td></tr>`);
+  html += `<tr><th>Total</th><th>${ex.total} / ${ex.fullMark} (${ex.percent}%)</th></tr></table>`;
+  document.getElementById('resultTable').innerHTML = html;
+}
+
+function loadGroups() {
+  const clsRaw = String(activeStudent.className || '').toLowerCase().trim();
+  const secRaw = String(activeStudent.section || '').toLowerCase().trim();
+  const clsKey = clsRaw.replace('class', '').trim();
+  const fullKey = secRaw ? `${clsKey}-${secRaw}` : clsKey;
+  let html = '';
+  if (activeSchool === 'XAVIER') {
+    const matched = XAVIER_GROUPS[clsKey] || XAVIER_GROUPS[clsRaw];
+    if (matched) html += `<a class="grp-link" href="${matched}" target="_blank" rel="noopener">⭐ Your Class (${activeStudent.className}) Telegram</a>`;
+    html += `<a class="grp-link album" href="${XAVIER_ALBUM_URL}" target="_blank" rel="noopener">📸 Photos & Videos Album (Telegram)</a>`;
+    Object.keys(XAVIER_GROUPS).forEach(k => html += `<a class="grp-link" href="${XAVIER_GROUPS[k]}" target="_blank" rel="noopener">${k.toUpperCase()} Telegram</a>`);
+  } else {
+    const matched = SSVM_GROUPS[fullKey] || SSVM_GROUPS[clsKey];
+    if (matched) html += `<a class="grp-link" href="${matched}" target="_blank" rel="noopener">⭐ Your Class (${activeStudent.className} ${activeStudent.section || ''}) Telegram</a>`;
+    html += `<a class="grp-link wa" href="${SSVM_WA_URL}" target="_blank" rel="noopener">💬 SSVM WhatsApp Group</a>`;
+    html += `<a class="grp-link" href="${SSVM_SCHOOL_TG_URL}" target="_blank" rel="noopener">📢 School Telegram Group</a>`;
+    html += `<a class="grp-link album" href="${SSVM_ALBUM_URL}" target="_blank" rel="noopener">📸 Photos & Videos Album (Telegram)</a>`;
+    Object.keys(SSVM_GROUPS).forEach(k => html += `<a class="grp-link" href="${SSVM_GROUPS[k]}" target="_blank" rel="noopener">Class ${k.toUpperCase()} Telegram</a>`);
+  }
+  document.getElementById('groupsContent').innerHTML = html;
+}
+
+function loadLocation() {
+  document.getElementById('locationContent').innerHTML = `<a class="grp-link" href="${SSVM_MAP_URL}" target="_blank" rel="noopener">📍 Open SSVM on Google Maps</a>`;
+}
+
+function loadDonations() {
+  apiCall({ action: 'donations' }, res => {
+    const list = res.list || [];
+    document.getElementById('donorScroll').innerHTML = list.length
+      ? `<marquee>${list.map(d => `${d.name}: ₹${d.amount}`).join('  ★  ')}</marquee>`
+      : 'No donations yet.';
+  });
+}
+
+function submitDonation() {
+  const amt = document.getElementById('donAmt').value, note = document.getElementById('donNote').value;
+  if (!amt || Number(amt) <= 0) return alert('Enter valid amount.');
+  apiCall({ action: 'donate', admNo: activeStudent.admNo, name: activeStudent.name, amount: amt, note }, () => {
+    alert('Thank you for your support!'); document.getElementById('donAmt').value = ''; document.getElementById('donNote').value = ''; loadDonations();
+  });
+}
+
+function submitReferral() {
+  const n = document.getElementById('refName').value.trim(), c = document.getElementById('refClass').value.trim(), m = document.getElementById('refMob').value.trim();
+  if (!n || !m) return alert('Enter Student Name & Mobile No.');
+  apiCall({ action: 'refer', admNo: activeStudent.admNo, name: n, cls: c, mobile: m }, () => {
+    alert('Referral submitted!'); document.getElementById('refName').value = ''; document.getElementById('refClass').value = ''; document.getElementById('refMob').value = '';
+  });
+}
+
+function loadMySchool() {
+  const t = document.getElementById('msType').value;
+  apiCall({ action: 'myschoolGet', type: t }, res => {
+    const list = res.list || [];
+    document.getElementById('msList').innerHTML = list.length
+      ? list.map(i => `<p style="border-bottom:1px solid rgba(255,255,255,0.12); padding-bottom:6px;"><b>${i.name}</b>: ${i.statement}</p>`).join('')
+      : 'No approved statements yet.';
+  });
+}
+
+function submitMySchool() {
+  const txt = document.getElementById('msText').value.trim();
+  if (!txt) return alert('Write a statement first.');
+  apiCall({ action: 'myschoolSubmit', type: document.getElementById('msType').value, admNo: activeStudent.admNo, name: activeStudent.name, statement: txt }, () => {
+    alert('Submitted for approval!'); document.getElementById('msText').value = '';
+  });
+}
+</script>
+</body>
+</html>

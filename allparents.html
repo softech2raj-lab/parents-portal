@@ -353,7 +353,7 @@ function apiCall(params, cb) {
   const timer = setTimeout(() => {
     if (done) return; done = true; delete window[cbName]; script.remove();
     cb({ ok: false, msg: 'Request timed out.' });
-  }, 25000);
+  }, 45000);
   window[cbName] = data => {
     if (done) return; done = true; clearTimeout(timer); delete window[cbName]; script.remove();
     cb(data);
@@ -665,8 +665,8 @@ function sendWhatsAppTest() {
 function sendWhatsAppAll(startRow, isContinuing) {
   if (!waTestPassed && !confirm('Test Send has not been verified yet. Continue with Send API to All?')) return;
   if (!isContinuing) waBulkTotals = { sent: 0, skipped: 0, failed: 0 };
-  document.getElementById('dueSettingMsg').textContent = `Sending batch from row ${startRow}...`;
-  apiCall({ action: 'sendWhatsAppAll', pass: masterPassVerified, startRow, batchSize: 40, portalUrl: PORTAL_WEB_URL }, res => {
+  document.getElementById('dueSettingMsg').textContent = `Sending batch (15) from row ${startRow}...`;
+  apiCall({ action: 'sendWhatsAppAll', pass: masterPassVerified, startRow, batchSize: 15, portalUrl: PORTAL_WEB_URL }, res => {
     if (!res || !res.ok) {
       document.getElementById('dueSettingMsg').textContent = (res && res.msg) || 'Bulk send failed.';
       return;

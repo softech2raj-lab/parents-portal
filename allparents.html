@@ -127,6 +127,14 @@
         <button class="neon-btn green" style="width:100%;" onclick="runCreatePasswords()">Create Password</button>
         <button class="neon-btn amber" style="width:100%;" onclick="togglePasswordSearch()">Show Password</button>
       </div>
+
+      <hr style="border-color:rgba(255,255,255,0.16); margin:10px 0;">
+      <h4>WhatsApp API (parents_portal_v1)</h4>
+      <div style="display:flex; gap:8px; margin-bottom:8px;">
+        <input id="waTestAdm" placeholder="Admission No for Test" inputmode="numeric" style="margin:0;">
+        <button class="neon-btn active" style="flex:0 0 auto; padding:8px 14px;" onclick="sendWhatsAppTest()">Test Send</button>
+      </div>
+      <button class="neon-btn green active" style="width:100%; margin-bottom:8px;" onclick="sendWhatsAppAll(3, false)">Send API to All (SSVM Continue)</button>
       <p id="dueSettingMsg" class="muted" style="margin:0 0 8px;"></p>
 
       <div id="pwSearchBox" class="hidden">
@@ -293,6 +301,7 @@ const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
 let activeStudent = null, activeSchool = 'SSVM', role = 'parent', showDueArrear = true;
 let cachedExams = [], mediaCache = {}, masterPassVerified = '', authSecret = '';
 let masterMode = 'adm', selectedMasterStudent = null, pwMode = 'adm', debounceTimer = null;
+let waTestPassed = false, waBulkTotals = { sent: 0, skipped: 0, failed: 0 };
 
 function safeStorageSet(key, val) {
   try { localStorage.setItem(key, val); } catch (e) {}
@@ -344,7 +353,7 @@ function apiCall(params, cb) {
   const timer = setTimeout(() => {
     if (done) return; done = true; delete window[cbName]; script.remove();
     cb({ ok: false, msg: 'Request timed out.' });
-  }, 20000);
+  }, 25000);
   window[cbName] = data => {
     if (done) return; done = true; clearTimeout(timer); delete window[cbName]; script.remove();
     cb(data);
@@ -638,6 +647,41 @@ function runCreatePasswords() {
   });
 }
 
+function sendWhatsAppTest() {
+  const adm = document.getElementById('waTestAdm').value.trim();
+  if (!adm) return alert('Enter Admission No for test send.');
+  document.getElementById('dueSettingMsg').textContent = 'Sending test template message...';
+  apiCall({ action: 'sendWhatsAppTest', pass: masterPassVerified, admNo: adm, portalUrl: PORTAL_WEB_URL }, res => {
+    if (!res || !res.ok) {
+      waTestPassed = false;
+      document.getElementById('dueSettingMsg').textContent = (res && res.msg) || 'Test failed.';
+      return;
+    }
+    waTestPassed = true;
+    document.getElementById('dueSettingMsg').textContent = res.msg + ' (Test OK - Ready for Send API to All)';
+  });
+}
+
+function sendWhatsAppAll(startRow, isContinuing) {
+  if (!waTestPassed && !confirm('Test Send has not been verified yet. Continue with Send API to All?')) return;
+  if (!isContinuing) waBulkTotals = { sent: 0, skipped: 0, failed: 0 };
+  document.getElementById('dueSettingMsg').textContent = `Sending batch from row ${startRow}...`;
+  apiCall({ action: 'sendWhatsAppAll', pass: masterPassVerified, startRow, batchSize: 40, portalUrl: PORTAL_WEB_URL }, res => {
+    if (!res || !res.ok) {
+      document.getElementById('dueSettingMsg').textContent = (res && res.msg) || 'Bulk send failed.';
+      return;
+    }
+    waBulkTotals.sent += res.sentCount || 0;
+    waBulkTotals.skipped += res.skippedCount || 0;
+    waBulkTotals.failed += res.failedCount || 0;
+    if (res.hasMore && confirm(`Batch done (Sent: ${waBulkTotals.sent}, Failed: ${waBulkTotals.failed}). Continue from row ${res.nextRow}?`)) {
+      sendWhatsAppAll(res.nextRow, true);
+    } else {
+      document.getElementById('dueSettingMsg').textContent = `Completed! Sent: ${waBulkTotals.sent}, Skipped: ${waBulkTotals.skipped}, Failed: ${waBulkTotals.failed}`;
+    }
+  });
+}
+
 function togglePasswordSearch() {
   document.getElementById('pwSearchBox').classList.toggle('hidden');
 }
@@ -745,7 +789,7 @@ function submitChangePassword() {
   apiCall({ action: 'changePassword', userId: uid, oldPassword: oldP, newPassword: newP }, res => {
     document.getElementById('cpMsg').textContent = (res && res.msg) || 'Failed.';
     if (res && res.ok) {
-      if (role === 'parent') authSecret = newP, safeStorageSet('pp_auth_secret', newP);
+      if (role === 'parent') { authSecret = newP; safeStorageSet('pp_auth_secret', newP); }
       document.getElementById('cpOldPass').value = ''; document.getElementById('cpNewPass').value = '';
     }
   });

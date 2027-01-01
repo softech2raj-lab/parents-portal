@@ -52,7 +52,9 @@
     .grp-link.album { background: rgba(168, 85, 247, 0.20); border-color: #a855f7; }
     .grp-link.yt { background: rgba(239, 68, 68, 0.20); border-color: #ef4444; }
     .ticker { background: rgba(168, 85, 247, 0.22); border: 1px solid rgba(168, 85, 247, 0.5); padding: 9px; border-radius: 10px; font-size: 13px; margin-bottom: 10px; }
-    .scroll-box { max-height: 220px; overflow-y: auto; border: 1px solid rgba(148,163,184,0.3); border-radius: 10px; padding: 10px; background: rgba(15,23,42,0.55); font-size: 13px; }
+    .scroll-box { max-height: 200px; overflow-y: auto; border: 1px solid rgba(148,163,184,0.3); border-radius: 10px; padding: 10px; background: rgba(15,23,42,0.55); font-size: 13px; }
+    .pick-item { padding: 7px 8px; border-bottom: 1px solid rgba(148,163,184,0.22); cursor: pointer; }
+    .pick-item:hover, .pick-item.selected { background: rgba(56,189,248,0.22); border-radius: 6px; }
     .thank-box { background: rgba(34, 197, 94, 0.15); border: 1px solid #22c55e; border-radius: 12px; padding: 12px; font-size: 13px; line-height: 1.55; margin-bottom: 12px; }
     .pw-item { border-bottom: 1px solid rgba(148,163,184,0.25); padding: 8px 0; font-size: 13px; }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
@@ -67,7 +69,7 @@
   <div id="loginView" class="card">
     <h2 style="text-align:center;">Parents Portal</h2>
     <input id="loginId" placeholder="User ID" inputmode="numeric">
-    <input id="loginPass" type="password" placeholder="Password" inputmode="numeric">
+    <input id="loginPass" type="password" placeholder="Password">
     <button class="neon-btn active" style="width:100%;" onclick="doLogin()">Login</button>
     <p id="loginMsg" style="color:#f87171; font-size:13px; text-align:center;"></p>
   </div>
@@ -81,10 +83,25 @@
   <div id="portalView" class="hidden">
     <img id="headerBanner" class="banner" alt="School Banner">
 
-    <div id="masterBox" class="card hidden">
+    <div id="masterSelectorCard" class="card hidden">
+      <h4>Select Student (Master)</h4>
+      <select id="msSchool">
+        <option value="SSVM">Saraswati Shishu Vidya Mandir (SSVM)</option>
+        <option value="XAVIER">St. Xavier International School</option>
+      </select>
+      <div style="display:flex; gap:6px; margin-bottom:8px;">
+        <button class="neon-btn active" onclick="setMasterMode('adm')">Admission No</button>
+        <button class="neon-btn purple" onclick="setMasterMode('class')">Class Wise</button>
+        <button class="neon-btn green" onclick="setMasterMode('name')">Name Wise</button>
+      </div>
       <div style="display:flex; gap:8px;">
-        <input id="masterAdmInput" placeholder="Admission No." style="margin:0;">
-        <button class="neon-btn purple active" style="flex:0 0 auto; padding:10px 18px;" onclick="masterSwitch()">Go</button>
+        <input id="msQuery" placeholder="Enter Admission No / Class / Name" style="margin:0;" oninput="onMasterQueryInput()">
+        <button class="neon-btn purple active" style="flex:0 0 auto; padding:8px 14px;" onclick="fetchMasterStudents()">Find</button>
+      </div>
+      <div id="msList" class="scroll-box" style="margin-top:8px;"></div>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button class="neon-btn green active" style="width:100%;" onclick="confirmMasterStudent()">OK</button>
+        <button class="neon-btn amber" style="width:100%;" onclick="document.getElementById('masterSelectorCard').classList.add('hidden')">Close</button>
       </div>
     </div>
 
@@ -113,14 +130,18 @@
       <p id="dueSettingMsg" class="muted" style="margin:0 0 8px;"></p>
 
       <div id="pwSearchBox" class="hidden">
-        <select id="pwSearchMode">
-          <option value="all">Search All (Adm / Name / Class)</option>
-          <option value="adm">Admission No</option>
-          <option value="name">Student Name</option>
-          <option value="class">Class (1–10, Aruna, Udaya)</option>
+        <select id="pwSchoolFilter">
+          <option value="ALL">All Schools</option>
+          <option value="SSVM">SSVM</option>
+          <option value="XAVIER">St. Xavier</option>
         </select>
+        <div style="display:flex; gap:6px; margin-bottom:6px;">
+          <button class="neon-btn active" onclick="setPwMode('adm')">Adm No</button>
+          <button class="neon-btn purple" onclick="setPwMode('class')">Class</button>
+          <button class="neon-btn green" onclick="setPwMode('name')">Name</button>
+        </div>
         <div style="display:flex; gap:8px;">
-          <input id="pwSearchInput" placeholder="Enter Adm No, Name, or Class" style="margin:0;">
+          <input id="pwSearchInput" placeholder="Search..." style="margin:0;" oninput="onPwInput()">
           <button class="neon-btn active" style="flex:0 0 auto; padding:8px 14px;" onclick="searchPasswords()">Find</button>
         </div>
         <div id="pwSearchResults" class="scroll-box" style="margin-top:8px;"></div>
@@ -268,10 +289,30 @@ const XAVIER_GROUPS = {
   "ukg": "https://t.me/+pWn8hnd3Sq02NjA1"
 };
 
-let activeStudent = null, activeSchool = 'SSVM', role = 'parent', showDueArrear = true, cachedExams = [], mediaCache = {}, masterPassVerified = '';
+const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
+let activeStudent = null, activeSchool = 'SSVM', role = 'parent', showDueArrear = true;
+let cachedExams = [], mediaCache = {}, masterPassVerified = '', authSecret = '';
+let masterMode = 'adm', selectedMasterStudent = null, pwMode = 'adm', debounceTimer = null;
 
 function safeStorageSet(key, val) {
   try { localStorage.setItem(key, val); } catch (e) {}
+}
+
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+
+function hasActiveMasterSession() {
+  const until = Number(localStorage.getItem('pp_master_until') || 0);
+  return Date.now() < until;
+}
+
+function clearAllStudentPhotos() {
+  for (let i = localStorage.length - 1; i >= 0; i--) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith('pp_photo_')) localStorage.removeItem(k);
+  }
 }
 
 function cleanupPhotoCache() {
@@ -280,11 +321,20 @@ function cleanupPhotoCache() {
     const keepKeys = new Set(list.map(s => 'pp_photo_' + String(s.admNo || '').trim()));
     for (let i = localStorage.length - 1; i >= 0; i--) {
       const k = localStorage.key(i);
-      if (k && k.startsWith('pp_photo_') && !keepKeys.has(k)) {
-        localStorage.removeItem(k);
-      }
+      if (k && k.startsWith('pp_photo_') && !keepKeys.has(k)) localStorage.removeItem(k);
     }
   } catch (e) {}
+}
+
+function forceLogout() {
+  localStorage.removeItem('pp_students');
+  localStorage.removeItem('pp_active');
+  localStorage.removeItem('pp_role');
+  localStorage.removeItem('pp_auth_secret');
+  localStorage.removeItem('pp_master_until');
+  localStorage.removeItem('pp_last_auth_check');
+  clearAllStudentPhotos();
+  location.reload();
 }
 
 function apiCall(params, cb) {
@@ -310,6 +360,7 @@ function apiCall(params, cb) {
 window.onload = function() {
   const saved = localStorage.getItem('pp_students');
   const activeId = localStorage.getItem('pp_active');
+  authSecret = localStorage.getItem('pp_auth_secret') || '';
   if (saved && activeId) {
     try {
       const list = JSON.parse(saved);
@@ -317,9 +368,22 @@ window.onload = function() {
       if (found) {
         activeStudent = found;
         activeSchool = found.school || 'SSVM';
-        role = localStorage.getItem('pp_role') || 'parent';
+        role = hasActiveMasterSession() ? 'master' : (localStorage.getItem('pp_role') || 'parent');
+        if (role === 'master') masterPassVerified = authSecret;
         showDueArrear = found.showDueArrear !== undefined ? found.showDueArrear : (localStorage.getItem('pp_show_due_' + activeSchool) !== 'NO');
         openPortal();
+
+        // Once-a-day password verification
+        const lastCheck = localStorage.getItem('pp_last_auth_check') || '';
+        if (lastCheck !== todayKey() && authSecret) {
+          apiCall({ action: 'checkSessionAuth', userId: activeStudent.userId, password: authSecret, role }, res => {
+            if (res && res.ok) {
+              safeStorageSet('pp_last_auth_check', todayKey());
+            } else {
+              forceLogout();
+            }
+          });
+        }
       }
     } catch (e) {}
   }
@@ -338,10 +402,14 @@ function doLogin() {
     activeStudent.school = activeSchool;
     activeStudent.showDueArrear = res.showDueArrear !== false;
     role = res.role;
+    authSecret = pw;
     showDueArrear = activeStudent.showDueArrear;
+    safeStorageSet('pp_auth_secret', pw);
+    safeStorageSet('pp_last_auth_check', todayKey());
     safeStorageSet('pp_show_due_' + activeSchool, showDueArrear ? 'YES' : 'NO');
     if (role === 'master') {
       masterPassVerified = pw;
+      safeStorageSet('pp_master_until', String(Date.now() + SIX_HOURS_MS));
       localStorage.setItem('pp_role', 'master');
       saveSibling(activeStudent);
       openPortal();
@@ -392,17 +460,17 @@ function openPortal() {
   cleanupPhotoCache();
   document.getElementById('loginView').classList.add('hidden');
   document.getElementById('portalView').classList.remove('hidden');
-  document.getElementById('masterBox').classList.toggle('hidden', role !== 'master');
   renderSiblings();
 
-  const learnQs = new URLSearchParams({
+  const learnPayload = {
     name: activeStudent.name || '',
     class: activeStudent.className || '',
     section: activeStudent.section || '',
     school: activeSchool,
     adm: activeStudent.admNo || ''
-  }).toString();
-  document.getElementById('learnBtn').href = LEARN_BASE_URL + '?' + learnQs;
+  };
+  safeStorageSet('pp_learn_student', JSON.stringify(learnPayload));
+  document.getElementById('learnBtn').href = LEARN_BASE_URL + '?' + new URLSearchParams(learnPayload).toString();
 
   document.getElementById('stuInfo').innerHTML =
     `<b style="font-size:15px;">${activeStudent.name}</b><br>Father: ${activeStudent.fatherName}<br>Mother: ${activeStudent.motherName}<br>DOB: ${activeStudent.dob}<br>Class: ${activeStudent.className} (${activeStudent.section || '-'})<br><span class="badge">Daily Exam Total: ${activeStudent.dailyExamTotal || 0}</span>`;
@@ -430,14 +498,116 @@ function loadMediaCached() {
   });
 }
 
+function setMasterMode(m) {
+  masterMode = m;
+  document.getElementById('msQuery').value = '';
+  document.getElementById('msQuery').placeholder = m === 'adm' ? 'Admission No' : (m === 'class' ? 'Class (1-10, Aruna, Udaya)' : 'Student Name');
+  fetchMasterStudents();
+}
+
+function onMasterQueryInput() {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(fetchMasterStudents, 250);
+}
+
+function fetchMasterStudents() {
+  const sc = document.getElementById('msSchool').value;
+  const q = document.getElementById('msQuery').value.trim();
+  const box = document.getElementById('msList');
+  box.innerHTML = '<span class="muted">Loading...</span>';
+  apiCall({ action: 'listStudentsAdmin', pass: masterPassVerified, school: sc, mode: masterMode, query: q }, res => {
+    if (!res || !res.ok) { box.innerHTML = `<span style="color:#f87171;">${(res && res.msg) || 'Error'}</span>`; return; }
+    const list = res.students || [];
+    if (!list.length) { box.innerHTML = '<span class="muted">No students found.</span>'; return; }
+    box.innerHTML = list.map((s, idx) =>
+      `<div class="pick-item" id="ms_row_${idx}" onclick="pickMasterRow(${idx})"><b>${s.name}</b> (${s.admNo}) • ${s.className} ${s.section}</div>`
+    ).join('');
+    window._msRows = list;
+    selectedMasterStudent = list[0];
+    document.getElementById('ms_row_0')?.classList.add('selected');
+  });
+}
+
+function pickMasterRow(idx) {
+  document.querySelectorAll('#msList .pick-item').forEach(el => el.classList.remove('selected'));
+  document.getElementById('ms_row_' + idx)?.classList.add('selected');
+  selectedMasterStudent = (window._msRows || [])[idx] || null;
+}
+
+function confirmMasterStudent() {
+  if (!selectedMasterStudent) return alert('Select a student first.');
+  const prevAdm = String(activeStudent.admNo || '').trim();
+  apiCall({ action: 'findStudent', admNo: selectedMasterStudent.admNo, school: selectedMasterStudent.school }, res => {
+    if (!res || !res.ok) return alert((res && res.msg) || 'Not found');
+    if (prevAdm && prevAdm !== String(res.student.admNo || '').trim()) {
+      localStorage.removeItem('pp_photo_' + prevAdm);
+    }
+    activeStudent = res.student;
+    activeSchool = res.school;
+    activeStudent.school = activeSchool;
+    activeStudent.showDueArrear = res.showDueArrear !== false;
+    showDueArrear = activeStudent.showDueArrear;
+    localStorage.setItem('pp_students', JSON.stringify([activeStudent]));
+    safeStorageSet('pp_active', activeStudent.userId);
+    document.getElementById('masterSelectorCard').classList.add('hidden');
+    openPortal();
+  });
+}
+
+function promptChangeStudent() {
+  if (role === 'master' && hasActiveMasterSession() && masterPassVerified) {
+    const card = document.getElementById('masterSelectorCard');
+    card.classList.remove('hidden');
+    document.getElementById('msSchool').value = activeSchool;
+    fetchMasterStudents();
+    return;
+  }
+  const p = prompt('Enter Office or Master Password:'); if (!p) return;
+  apiCall({ action: 'verifyRole', role: 'master', pass: p }, m => {
+    if (m && m.ok) {
+      role = 'master'; masterPassVerified = p; authSecret = p;
+      safeStorageSet('pp_auth_secret', p);
+      safeStorageSet('pp_master_until', String(Date.now() + SIX_HOURS_MS));
+      localStorage.setItem('pp_role', 'master');
+      const card = document.getElementById('masterSelectorCard');
+      card.classList.remove('hidden');
+      document.getElementById('msSchool').value = activeSchool;
+      fetchMasterStudents();
+      return;
+    }
+    apiCall({ action: 'verifyRole', role: 'office', pass: p }, r => {
+      if (!r || !r.ok) return alert('Wrong Password');
+      forceLogout();
+    });
+  });
+}
+
+function promptAddStudent() {
+  const p = (role === 'master' && hasActiveMasterSession() && masterPassVerified) ? masterPassVerified : prompt('Enter Master Password:');
+  if (!p) return;
+  apiCall({ action: 'verifyRole', role: 'master', pass: p }, r => {
+    if (!r || !r.ok) return alert('Wrong Master Password');
+    masterPassVerified = p;
+    safeStorageSet('pp_master_until', String(Date.now() + SIX_HOURS_MS));
+    const sc = prompt('School (SSVM or XAVIER):', activeSchool) || activeSchool;
+    const uid = prompt('Enter new Student User ID:'); if (!uid) return;
+    apiCall({ action: 'findStudent', admNo: uid, school: sc.toUpperCase() }, res => {
+      if (!res || !res.ok) return alert((res && res.msg) || 'Not found');
+      res.student.school = res.school; res.student.showDueArrear = res.showDueArrear !== false;
+      saveSibling(res.student); activeStudent = res.student; activeSchool = res.school; openPortal();
+    });
+  });
+}
+
 function openDueSettings() {
   const card = document.getElementById('dueSettingsCard');
   if (!card.classList.contains('hidden')) { card.classList.add('hidden'); return; }
-  const p = masterPassVerified || prompt('Enter Master Password:');
+  const p = (role === 'master' && hasActiveMasterSession() && masterPassVerified) ? masterPassVerified : prompt('Enter Master Password:');
   if (!p) return;
   apiCall({ action: 'verifyRole', role: 'master', pass: p }, r => {
     if (!r || !r.ok) { masterPassVerified = ''; return alert('Wrong Master Password'); }
     masterPassVerified = p;
+    safeStorageSet('pp_master_until', String(Date.now() + SIX_HOURS_MS));
     apiCall({ action: 'getDueSetting', school: activeSchool }, s => {
       const val = (s && s.showDue) || (showDueArrear ? 'YES' : 'NO');
       document.getElementById('dueSettingSelect').value = val;
@@ -472,12 +642,23 @@ function togglePasswordSearch() {
   document.getElementById('pwSearchBox').classList.toggle('hidden');
 }
 
+function setPwMode(m) {
+  pwMode = m;
+  document.getElementById('pwSearchInput').placeholder = m === 'adm' ? 'Admission No' : (m === 'class' ? 'Class (1-10, Aruna, Udaya)' : 'Student Name');
+}
+
+function onPwInput() {
+  if (pwMode === 'adm') return;
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(searchPasswords, 300);
+}
+
 function searchPasswords() {
-  const mode = document.getElementById('pwSearchMode').value;
+  const sc = document.getElementById('pwSchoolFilter').value;
   const query = document.getElementById('pwSearchInput').value.trim();
   const box = document.getElementById('pwSearchResults');
   box.innerHTML = '<span class="muted">Searching...</span>';
-  apiCall({ action: 'searchPasswords', pass: masterPassVerified, query, mode }, res => {
+  apiCall({ action: 'searchPasswords', pass: masterPassVerified, query, mode: pwMode, school: sc }, res => {
     if (!res || !res.ok) { box.innerHTML = `<span style="color:#f87171;">${(res && res.msg) || 'Error'}</span>`; return; }
     const list = res.results || [];
     if (!list.length) { box.innerHTML = '<span class="muted">No matching student found.</span>'; return; }
@@ -486,7 +667,7 @@ function searchPasswords() {
       const msg = `Dear parents, your Student Name: ${x.name}, User ID: ${x.userId}, Password: ${x.password}. Portal Link: ${portalLink}`;
       const phone = String(x.whatsapp || '').replace(/\D/g, '');
       const waHref = phone ? `https://wa.me/${phone.length === 10 ? '91' + phone : phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-      return `<div class="pw-item"><b>${x.name}</b> (${x.admNo}, ${x.className} ${x.section})<br>User ID: <b>${x.userId}</b> | Password: <b>${x.password}</b><br><span class="muted">WhatsApp: ${x.whatsapp || 'N/A'}</span><br><a class="grp-link wa" style="margin-top:6px; padding:7px 10px; font-size:12px;" href="${waHref}" target="_blank" rel="noopener">💬 Send on WhatsApp</a></div>`;
+      return `<div class="pw-item"><b>${x.name}</b> (${x.admNo}, ${x.className} ${x.section})<br>User ID: <b>${x.userId}</b> | Password: <b>${x.password}</b><br><a class="grp-link wa" style="margin-top:6px; padding:7px 10px; font-size:12px;" href="${waHref}" target="_blank" rel="noopener">💬 Send on WhatsApp</a></div>`;
     }).join('');
   });
 }
@@ -563,7 +744,10 @@ function submitChangePassword() {
   document.getElementById('cpMsg').textContent = 'Updating...';
   apiCall({ action: 'changePassword', userId: uid, oldPassword: oldP, newPassword: newP }, res => {
     document.getElementById('cpMsg').textContent = (res && res.msg) || 'Failed.';
-    if (res && res.ok) { document.getElementById('cpOldPass').value = ''; document.getElementById('cpNewPass').value = ''; }
+    if (res && res.ok) {
+      if (role === 'parent') authSecret = newP, safeStorageSet('pp_auth_secret', newP);
+      document.getElementById('cpOldPass').value = ''; document.getElementById('cpNewPass').value = '';
+    }
   });
 }
 
@@ -578,40 +762,6 @@ function switchSibling(uid) {
   const list = JSON.parse(localStorage.getItem('pp_students') || '[]');
   const found = list.find(s => s.userId === uid);
   if (found) { activeStudent = found; activeSchool = found.school || 'SSVM'; safeStorageSet('pp_active', uid); openPortal(); }
-}
-
-function masterSwitch() {
-  const adm = document.getElementById('masterAdmInput').value.trim();
-  if (!adm) return;
-  apiCall({ action: 'findStudent', admNo: adm }, res => {
-    if (!res || !res.ok) return alert((res && res.msg) || 'Not found');
-    activeStudent = res.student; activeSchool = res.school; activeStudent.school = activeSchool;
-    activeStudent.showDueArrear = res.showDueArrear !== false;
-    showDueArrear = activeStudent.showDueArrear;
-    saveSibling(activeStudent); openPortal();
-  });
-}
-
-function promptChangeStudent() {
-  const p = prompt('Enter Office Password:'); if (!p) return;
-  apiCall({ action: 'verifyRole', role: 'office', pass: p }, r => {
-    if (!r || !r.ok) return alert('Wrong Office Password');
-    localStorage.removeItem('pp_students'); localStorage.removeItem('pp_active'); localStorage.removeItem('pp_role'); location.reload();
-  });
-}
-
-function promptAddStudent() {
-  const p = masterPassVerified || prompt('Enter Master Password:'); if (!p) return;
-  apiCall({ action: 'verifyRole', role: 'master', pass: p }, r => {
-    if (!r || !r.ok) return alert('Wrong Master Password');
-    masterPassVerified = p;
-    const uid = prompt('Enter new Student User ID:'); if (!uid) return;
-    apiCall({ action: 'findStudent', admNo: uid }, res => {
-      if (!res || !res.ok) return alert((res && res.msg) || 'Not found');
-      res.student.school = res.school; res.student.showDueArrear = res.showDueArrear !== false;
-      saveSibling(res.student); activeStudent = res.student; activeSchool = res.school; openPortal();
-    });
-  });
 }
 
 function showTab(id) {
@@ -640,15 +790,18 @@ function renderSelectedExam() {
 }
 
 function loadGroups() {
-  const clsRaw = String(activeStudent.className || '').toLowerCase().trim();
-  const secRaw = String(activeStudent.section || '').toLowerCase().trim();
-  const clsKey = clsRaw.replace('class', '').trim();
-  const fullKey = secRaw ? `${clsKey}-${secRaw}` : clsKey;
+  const clsRaw = String(activeStudent.className || '').trim();
+  const secRaw = String(activeStudent.section || '').trim();
+  const clsLower = clsRaw.toLowerCase();
+  const secLower = secRaw.toLowerCase();
+  const clsKey = clsLower.replace('class', '').trim();
+  const fullKey = secLower ? `${clsKey}-${secLower}` : clsKey;
+  const classLabel = secRaw ? `Class ${clsKey} (${secRaw})` : `Class ${clsKey}`;
   let html = '';
 
   if (activeSchool === 'XAVIER') {
-    const matched = XAVIER_GROUPS[clsKey] || XAVIER_GROUPS[clsRaw];
-    if (matched) html += `<a class="grp-link" href="${matched}" target="_blank" rel="noopener">⭐ Your Class Telegram Group</a>`;
+    const matched = XAVIER_GROUPS[clsKey] || XAVIER_GROUPS[clsLower];
+    if (matched) html += `<a class="grp-link" href="${matched}" target="_blank" rel="noopener">⭐ Your ${classLabel} Telegram Group</a>`;
     html += `<a class="grp-link" href="${SSVM_SCHOOL_TG_URL}" target="_blank" rel="noopener">📢 SSVM Telegram Group</a>`;
     html += `<a class="grp-link wa" href="${SSVM_WA_URL}" target="_blank" rel="noopener">💬 SSVM WhatsApp Group</a>`;
     html += `<a class="grp-link album" href="${XAVIER_ALBUM_URL}" target="_blank" rel="noopener">📸 Photos &amp; Videos Telegram Group</a>`;
@@ -658,7 +811,7 @@ function loadGroups() {
     html += `</details>`;
   } else {
     const matched = SSVM_GROUPS[fullKey] || SSVM_GROUPS[clsKey];
-    if (matched) html += `<a class="grp-link" href="${matched}" target="_blank" rel="noopener">⭐ Your Class Telegram Group</a>`;
+    if (matched) html += `<a class="grp-link" href="${matched}" target="_blank" rel="noopener">⭐ Your ${classLabel} Telegram Group</a>`;
     html += `<a class="grp-link" href="${SSVM_SCHOOL_TG_URL}" target="_blank" rel="noopener">📢 SSVM Telegram Group</a>`;
     html += `<a class="grp-link wa" href="${SSVM_WA_URL}" target="_blank" rel="noopener">💬 SSVM WhatsApp Group</a>`;
     html += `<a class="grp-link album" href="${SSVM_ALBUM_URL}" target="_blank" rel="noopener">📸 Photos &amp; Videos Telegram Group</a>`;
